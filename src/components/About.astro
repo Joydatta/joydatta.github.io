@@ -1,0 +1,111 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+import { bio, aboutFacts, intro } from '../data/about';
+import { whyChooseMe, languages } from '../data/site';
+import { withBase, email, availability } from '../config';
+---
+
+<section id="about" class="section scroll-mt-24" aria-labelledby="about-heading">
+  <div class="shell">
+    <SectionHeading
+      eyebrow="About me"
+      title="A developer who cares about"
+      accent="how the site performs"
+      align="left"
+      id="about-heading"
+    />
+
+    <div class="mt-10 grid gap-4 sm:gap-5 lg:grid-cols-3">
+      <div class="flex flex-col gap-4 sm:gap-5 lg:col-span-2">
+        <!-- Bio -->
+        <article class="card flex flex-col p-6 sm:p-8" data-reveal>
+          <p class="text-lg font-medium leading-relaxed text-ink sm:text-xl">{intro}</p>
+
+          <div class="mt-5 space-y-4 text-[0.975rem] leading-relaxed text-muted sm:text-base">
+            {bio.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+
+          <dl class="mt-7 grid gap-x-6 gap-y-4 border-t border-line pt-6 sm:grid-cols-2">
+            {
+              aboutFacts.map((fact) => (
+                <div class="flex items-start gap-3">
+                  <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                  <div>
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-muted">{fact.label}</dt>
+                    <dd class="mt-0.5 text-sm font-medium text-ink">{fact.value}</dd>
+                  </div>
+                </div>
+              ))
+            }
+          </dl>
+        </article>
+
+        <!-- Why clients choose me -->
+        <article class="card p-6 sm:p-8" data-reveal style="--reveal-delay:120ms">
+          <div class="flex items-center gap-2.5">
+            <span class="icon-tile size-9 rounded-lg">
+              <Icon name="badge-check" size={17} />
+            </span>
+            <h3 class="font-display text-lg font-bold">Why clients choose me</h3>
+          </div>
+          <ul class="mt-6 grid gap-5 md:grid-cols-3">
+            {
+              whyChooseMe.map((item) => (
+                <li class="flex flex-col gap-2 rounded-xl border border-line/70 bg-surface-2/40 p-4">
+                  <span class="grid size-6 place-items-center rounded-full bg-tint text-accent">
+                    <Icon name="check" size={14} strokeWidth={3} />
+                  </span>
+                  <p class="text-sm font-semibold text-ink">{item.title}</p>
+                  <p class="text-sm leading-relaxed text-muted">{item.body}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </article>
+      </div>
+
+      <!-- Languages / location + availability stack -->
+      <div class="flex flex-col gap-4 sm:gap-5 lg:col-span-1">
+        <article class="card p-6" data-reveal style="--reveal-delay:160ms">
+          <h3 class="font-display text-base font-bold">Languages &amp; location</h3>
+          <dl class="mt-4 flex flex-col gap-4">
+            <div class="flex items-center gap-3">
+              <span class="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-tint text-accent">
+                <Icon name="languages" size={17} />
+              </span>
+              <div>
+                <dt class="text-xs font-semibold uppercase tracking-wider text-muted">Languages</dt>
+                <dd class="text-sm font-medium text-ink">{languages.join(' · ')}</dd>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-tint text-accent">
+                <Icon name="map-pin" size={17} />
+              </span>
+              <div>
+                <dt class="text-xs font-semibold uppercase tracking-wider text-muted">Location</dt>
+                <dd class="text-sm font-medium text-ink">Bangladesh (GMT+6)</dd>
+              </div>
+            </div>
+          </dl>
+        </article>
+
+        <article class="card flex flex-1 flex-col border-accent/25 bg-tint/40 p-5 sm:p-6" data-reveal style="--reveal-delay:200ms">
+          <div class="flex items-center gap-2 text-sm font-semibold text-accent">
+            <span class="relative flex size-2">
+              <span class="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70 motion-reduce:animate-none"></span>
+              <span class="relative inline-flex size-2 rounded-full bg-accent"></span>
+            </span>
+            {availability}
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-muted">
+            Prefer email? Write to{' '}
+            <a href={`mailto:${email}`} class="link-underline break-all">{email}</a>{' '}
+            or <a href={withBase('/#contact')} class="link-underline">send a message</a> — usually answered within an hour.
+          </p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>

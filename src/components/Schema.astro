@@ -1,0 +1,104 @@
+---
+import {
+  absoluteUrl,
+  name,
+  title,
+  email,
+  phone,
+  fiverrProfileUrl,
+  githubUrl,
+  facebookUrl,
+  xUrl,
+  instagramUrl,
+  linkedinUrl,
+  hourlyRate,
+  reviewStats,
+  siteUrl,
+} from '../config';
+import { testimonials } from '../data/testimonials';
+import { clientCountries } from '../data/countries';
+
+/**
+ * Structured data for rich results.
+ * Person + ProfessionalService + AggregateRating/Review.
+ *
+ * Note: review text is the client's own wording from Fiverr. Ratings are only
+ * published because they are genuinely displayed on the site as well.
+ */
+const person = {
+  '@type': 'Person',
+  '@id': `${absoluteUrl('/')}#person`,
+  name,
+  jobTitle: title,
+  email: `mailto:${email}`,
+  telephone: phone,
+  url: absoluteUrl('/'),
+  image: absoluteUrl('/images/joy.jpg'),
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Muktagacha',
+    addressRegion: 'Mymensingh',
+    addressCountry: 'BD',
+  },
+  knowsLanguage: ['English', 'Hindi', 'Bengali'],
+  knowsAbout: [
+    'WordPress development',
+    'Elementor Pro',
+    'WooCommerce',
+    'Responsive web design',
+    'Search engine optimisation',
+    'AI automation',
+  ],
+  sameAs: [fiverrProfileUrl, githubUrl, facebookUrl, xUrl, instagramUrl, linkedinUrl].filter(Boolean),
+};
+
+const service = {
+  '@type': 'ProfessionalService',
+  '@id': `${absoluteUrl('/')}#service`,
+  name: `${name} — ${title}`,
+  description:
+    'WordPress website design and development with Elementor Pro, responsive design, SEO optimisation and AI automation for small businesses worldwide.',
+  url: absoluteUrl('/'),
+  image: absoluteUrl('/og-image.png'),
+  priceRange: `$${hourlyRate}/hour`,
+  areaServed: clientCountries.map((country) => ({ '@type': 'Country', name: country.name })),
+  founder: { '@id': `${absoluteUrl('/')}#person` },
+  employee: { '@id': `${absoluteUrl('/')}#person` },
+  address: person.address,
+  aggregateRating: {
+    '@type': 'AggregateRating',
+    ratingValue: reviewStats.rating,
+    reviewCount: reviewStats.count,
+    bestRating: 5,
+    worstRating: 1,
+  },
+  review: testimonials.slice(0, 6).map((review) => ({
+    '@type': 'Review',
+    author: { '@type': 'Person', name: review.name },
+    reviewRating: {
+      '@type': 'Rating',
+      ratingValue: 5,
+      bestRating: 5,
+      worstRating: 1,
+    },
+    reviewBody: review.quote,
+    itemReviewed: { '@type': 'ProfessionalService', name: `${name} — ${title}` },
+  })),
+};
+
+const website = {
+  '@type': 'WebSite',
+  '@id': `${siteUrl}/#website`,
+  url: absoluteUrl('/'),
+  name: `${name} — ${title}`,
+  inLanguage: 'en',
+  publisher: { '@id': `${absoluteUrl('/')}#person` },
+};
+
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [person, service, website],
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(graph)} />

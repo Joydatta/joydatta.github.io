@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { withBase } from '../config';
+import { navLinks } from '../data/site';
+---
+
+<BaseLayout
+  title="Page not found — Joy Datta"
+  description="This page could not be found. Head back to the homepage to see my WordPress, SEO and AI automation services."
+  path="/404"
+  index={false}
+>
+  <Navbar />
+
+  <main id="main" class="flex min-h-dvh items-center py-32">
+    <div class="shell">
+      <div class="mx-auto max-w-xl text-center">
+        <p class="eyebrow mx-auto">
+          <Icon name="search" size={13} />
+          Error 404
+        </p>
+        <h1 class="display-1 mt-5 font-extrabold">
+          This page took a
+          <span class="gradient-text">wrong turn</span>
+        </h1>
+        <p class="lead mt-4">
+          The link may be old, or the page has moved. Everything important is one click away below.
+        </p>
+
+        <div class="mt-7 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
+          <a href={withBase('/')} class="btn btn-primary w-full sm:w-auto">
+            <Icon name="arrow-left" size={16} />
+            Back to homepage
+          </a>
+          <a href={withBase('/#contact')} class="btn btn-ghost w-full sm:w-auto">Contact me</a>
+        </div>
+
+        <nav aria-label="Site sections" class="mt-9">
+          <ul class="flex flex-wrap justify-center gap-1.5">
+            {
+              navLinks.map((link) => (
+                <li>
+                  <a href={withBase(`/${link.href}`)} class="chip px-3 py-1.5 text-sm hover:border-accent/40 hover:text-accent">
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>

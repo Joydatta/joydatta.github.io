@@ -1,0 +1,106 @@
+---
+import type { CountryCode } from '../data/countries';
+
+interface Props {
+  code: CountryCode;
+  class?: string;
+}
+
+const { code, class: className = 'h-4 w-6' } = Astro.props;
+---
+
+<span
+  class:list={[
+    'inline-flex shrink-0 overflow-hidden rounded-[3px] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.14)]',
+    className,
+  ]}
+  aria-hidden="true"
+>
+  <svg viewBox="0 0 24 16" class="size-full" focusable="false" aria-hidden="true">
+    {
+      code === 'IN' && (
+        <g>
+          <rect width="24" height="16" fill="#ffffff" />
+          <rect width="24" height="5.34" fill="#ff9933" />
+          <rect y="10.66" width="24" height="5.34" fill="#138808" />
+          <circle cx="12" cy="8" r="2" fill="none" stroke="#000080" stroke-width="0.4" />
+          <path
+            d="M12 6v4M10 8h4M10.6 6.6l2.8 2.8M13.4 6.6l-2.8 2.8"
+            stroke="#000080"
+            stroke-width="0.22"
+          />
+          <circle cx="12" cy="8" r="0.45" fill="#000080" />
+        </g>
+      )
+    }
+    {
+      code === 'PK' && (
+        <g>
+          <rect width="24" height="16" fill="#01411c" />
+          <rect width="6" height="16" fill="#ffffff" />
+          <circle cx="12.8" cy="8" r="3.8" fill="#ffffff" />
+          <circle cx="14.2" cy="7.1" r="3.2" fill="#01411c" />
+          <path
+            d="M16.4 4.9l.55 1.25 1.35.13-1.02.9.3 1.32-1.18-.7-1.19.7.31-1.32-1.03-.9 1.36-.13z"
+            fill="#ffffff"
+          />
+        </g>
+      )
+    }
+    {
+      code === 'DE' && (
+        <g>
+          <rect width="24" height="5.34" fill="#000000" />
+          <rect y="5.33" width="24" height="5.34" fill="#dd0000" />
+          <rect y="10.66" width="24" height="5.34" fill="#ffce00" />
+        </g>
+      )
+    }
+    {
+      code === 'CM' && (
+        <g>
+          <rect width="8" height="16" fill="#007a5e" />
+          <rect x="8" width="8" height="16" fill="#ce1126" />
+          <rect x="16" width="8" height="16" fill="#fcd116" />
+          <path
+            d="M12 4.9l.9 2.35 2.5.12-1.95 1.58.68 2.42L12 10.02l-2.13 1.35.68-2.42-1.95-1.58 2.5-.12z"
+            fill="#fcd116"
+          />
+        </g>
+      )
+    }
+    {
+      code === 'GB' && (
+        <g>
+          <rect width="24" height="16" fill="#012169" />
+          <path d="M0 0l24 16M24 0L0 16" stroke="#ffffff" stroke-width="2.6" />
+          <path d="M0 0l24 16M24 0L0 16" stroke="#c8102e" stroke-width="1.1" />
+          <path d="M12 0v16M0 8h24" stroke="#ffffff" stroke-width="4" />
+          <path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="2.2" />
+        </g>
+      )
+    }
+    {
+      code === 'AU' && (
+        <g>
+          <rect width="24" height="16" fill="#012169" />
+          <g transform="scale(0.5)">
+            <rect width="24" height="16" fill="#012169" />
+            <path d="M0 0l24 16M24 0L0 16" stroke="#ffffff" stroke-width="2.6" />
+            <path d="M0 0l24 16M24 0L0 16" stroke="#c8102e" stroke-width="1.1" />
+            <path d="M12 0v16M0 8h24" stroke="#ffffff" stroke-width="4" />
+            <path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="2.2" />
+          </g>
+          <path
+            d="M6 10.6l.44 1.05 1.13.1-.86.75.26 1.1-.97-.59-.97.59.26-1.1-.86-.75 1.13-.1z"
+            fill="#ffffff"
+          />
+          <path
+            d="M18 2.4l.4 1.05 1.05.4-1.05.4L18 5.3l-.4-1.05-1.05-.4 1.05-.4zM20.7 6.9l.3.78.78.3-.78.3-.3.78-.3-.78-.78-.3.78-.3zM17.3 10.7l.33.86.86.33-.86.33-.33.86-.33-.86-.86-.33.86-.33zM16 6.4l.24.62.62.24-.62.24L16 8.12l-.24-.62-.62-.24.62-.24zM21 11.4l.2.52.52.2-.52.2-.2.52-.2-.52-.52-.2.52-.2z"
+            fill="#ffffff"
+          />
+        </g>
+      )
+    }
+  </svg>
+</span>

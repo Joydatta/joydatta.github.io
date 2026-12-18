@@ -1,0 +1,235 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+import Flag from './Flag.astro';
+import { testimonials } from '../data/testimonials';
+import { fiverrProfileUrl, reviewStats } from '../config';
+
+const initials = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+---
+
+<section id="reviews" class="section scroll-mt-24 overflow-hidden" aria-labelledby="reviews-heading">
+  <div class="shell">
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <SectionHeading
+        eyebrow="Client reviews"
+        title="What clients say"
+        accent="after delivery"
+        align="left"
+        id="reviews-heading"
+        body="Verified 5-star reviews from my Fiverr profile, shown word for word."
+      />
+
+      <!-- Aggregate badge -->
+      <div class="card flex items-center gap-4 p-4" data-reveal>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-display text-3xl font-extrabold leading-none">{reviewStats.rating.toFixed(1)}</span>
+            <div class="flex text-accent" aria-hidden="true">
+              {
+                [1, 2, 3, 4, 5].map(() => (
+                  <svg viewBox="0 0 24 24" class="size-3.5 fill-current" focusable="false">
+                    <path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.45 6.19 20.5l1.11-6.47-4.7-4.58 6.5-.95z" />
+                  </svg>
+                ))
+              }
+            </div>
+          </div>
+          <p class="mt-1 text-xs text-muted">
+            <span class="font-semibold text-ink">{reviewStats.count} reviews</span> on Fiverr
+          </p>
+        </div>
+        <a
+          href={fiverrProfileUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-ghost btn-sm"
+          aria-label="See all reviews on Fiverr"
+        >
+          View
+          <Icon name="arrow-up-right" size={13} />
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Marquee: pauses on hover/focus; static grid when reduced motion is set -->
+  <div class="relative mt-10" data-reveal>
+    <div
+      class="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-page to-transparent sm:w-20"
+      aria-hidden="true"
+    >
+    </div>
+    <div
+      class="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-page to-transparent sm:w-20"
+      aria-hidden="true"
+    >
+    </div>
+
+    <div
+      class="marquee-viewport"
+      tabindex="0"
+      role="group"
+      aria-label="Client reviews — focus to pause the scrolling animation"
+    >
+      <div class="marquee-track">
+        {
+          /* Rendered twice for a seamless loop; the clone is hidden from AT. */
+          [0, 1].map((copy) => (
+            <div class="marquee-group" aria-hidden={copy === 1 ? 'true' : undefined}>
+              {testimonials.map((review) => (
+                <figure class="card marquee-card flex flex-col p-5">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                      <span
+                        class="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-tint text-xs font-bold text-accent"
+                        aria-hidden="true"
+                      >
+                        {initials(review.name)}
+                      </span>
+                      <div class="min-w-0">
+                        <p class="truncate text-sm font-semibold text-ink">{review.name}</p>
+                        <p class="flex items-center gap-1.5 text-[0.7rem] text-muted">
+                          <Flag code={review.countryCode} class="h-3 w-[1.125rem]" />
+                          <span class="truncate">{review.country} · {review.when}</span>
+                        </p>
+                      </div>
+                    </div>
+                    <Icon name="quote" size={18} class="shrink-0 text-accent/40" />
+                  </div>
+
+                  <div class="mt-3 flex items-center gap-1.5">
+                    <div class="flex text-accent" aria-label="Rated 5 out of 5 stars">
+                      {[1, 2, 3, 4, 5].map(() => (
+                        <svg viewBox="0 0 24 24" class="size-3 fill-current" aria-hidden="true" focusable="false">
+                          <path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.45 6.19 20.5l1.11-6.47-4.7-4.58 6.5-.95z" />
+                        </svg>
+                      ))}
+                    </div>
+                    <span class="inline-flex items-center gap-1 text-[0.65rem] font-semibold text-accent">
+                      <Icon name="badge-check" size={11} />
+                      Verified on Fiverr
+                    </span>
+                  </div>
+
+                  <blockquote class="mt-3 flex-1 text-sm leading-relaxed text-ink">
+                    &ldquo;{review.quote}&rdquo;
+                  </blockquote>
+
+                  <figcaption class="mt-4 flex flex-wrap items-center gap-1.5 border-t border-line pt-3">
+                    {review.ongoing && (
+                      <span class="chip border-accent/35 bg-accent/10 px-2 py-0.5 text-[0.62rem] font-semibold text-accent">
+                        <Icon name="refresh-cw" size={10} />
+                        Ongoing collaboration
+                      </span>
+                    )}
+                    {review.hasFiles && (
+                      <span class="chip px-2 py-0.5 text-[0.62rem]">
+                        <Icon name="file-text" size={10} />
+                        Files delivered
+                      </span>
+                    )}
+                    {review.orderValue && (
+                      <span class="chip px-2 py-0.5 text-[0.62rem]">
+                        {review.orderValue}
+                        {review.delivery ? ` · ${review.delivery}` : ''}
+                      </span>
+                    )}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="shell mt-8">
+    <p class="text-center text-xs text-muted">
+      Reviews reproduced from Fiverr. Order values are shown in USD as displayed on the platform.
+    </p>
+  </div>
+</section>
+
+<style>
+  .marquee-viewport {
+    overflow: hidden;
+    padding-block: 0.25rem;
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 1rem;
+  }
+
+  .marquee-group {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .marquee-viewport {
+    border-radius: 1rem;
+  }
+
+  .marquee-card {
+    width: 20rem;
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  @media (min-width: 40rem) {
+    .marquee-card {
+      width: 23rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .marquee-track {
+      animation: marquee 46s linear infinite;
+    }
+
+    .marquee-viewport:hover .marquee-track,
+    .marquee-viewport:focus-within .marquee-track {
+      animation-play-state: paused;
+    }
+  }
+
+  /* Static, wrapped grid for reduced-motion users — the duplicate loop is hidden. */
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-viewport {
+      overflow: visible;
+      padding-inline: 1.25rem;
+    }
+
+    .marquee-track {
+      width: auto;
+      max-width: 72rem;
+      margin-inline: auto;
+    }
+
+    .marquee-group {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      align-items: stretch;
+    }
+
+    .marquee-group[aria-hidden='true'] {
+      display: none;
+    }
+
+    .marquee-card {
+      width: auto;
+      height: auto;
+    }
+  }
+</style>

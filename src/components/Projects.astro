@@ -1,0 +1,339 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+import ProjectArt from './ProjectArt.astro';
+import FeaturedProject from './FeaturedProject.astro';
+import { projects, categories } from '../data/projects';
+import { withBase } from '../config';
+
+// Filter keys: use a "tag" (category or extra tag) so WordPress shops match both tabs.
+const filterKey = (p: (typeof projects)[number]) => p.tags.join(' ');
+---
+
+<section id="work" class="section scroll-mt-24" aria-labelledby="work-heading">
+  <div class="shell">
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <SectionHeading
+        eyebrow="Selected work"
+        title="Layouts built to look good"
+        accent="and load fast"
+        align="left"
+        id="work-heading"
+        body="A mix of business, training and portfolio builds. Cards show real homepage screenshots from each live site; where a site could not be captured, the card is marked “Screenshot coming soon”."
+      />
+    </div>
+
+    <FeaturedProject />
+
+    <!-- Filters -->
+    <div class="mt-9 flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter projects by category" data-reveal>
+      {
+        categories.map((category, i) => (
+          <button
+            type="button"
+            class:list={[
+              'filter-btn rounded-full border px-3.5 py-1.5 text-[0.8rem] font-semibold transition',
+              i === 0
+                ? 'border-transparent bg-gradient-to-r from-accent to-accent-2 text-on-accent'
+                : 'border-line bg-surface/60 text-muted hover:border-accent/40 hover:text-ink',
+            ]}
+            data-filter={category}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+          >
+            {category}
+          </button>
+        ))
+      }
+      <span class="ml-1 hidden items-center gap-1.5 text-xs text-muted sm:flex" aria-hidden="true">
+        <Icon name="mouse-pointer-click" size={13} />
+        Click a project for details
+      </span>
+    </div>
+
+    <!-- Grid -->
+    <ul id="project-grid" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        projects.map((project, i) => (
+          <li
+            data-project-item
+            data-tags={filterKey(project)}
+            data-reveal
+            style={`--reveal-delay:${Math.min(i, 5) * 50}ms`}
+          >
+            <button
+              type="button"
+              class="group card card-hover block w-full overflow-hidden text-left"
+              data-project-open={project.slug}
+              aria-haspopup="dialog"
+            >
+              <span class="relative block aspect-[16/10] overflow-hidden bg-surface-2">
+                {project.image ? (
+                  <img
+                    src={withBase(project.image)}
+                    alt={`${project.title} website preview`}
+                    loading="lazy"
+                    decoding="async"
+                    width="480"
+                    height="300"
+                    class="size-full object-cover transition duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+                  />
+                ) : (
+                  <ProjectArt palette={project.palette} variant={project.art} class="size-full" />
+                )}
+                {project.demo && (
+                  <span class="absolute left-2.5 top-2.5 rounded-full border border-white/15 bg-black/45 px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-wider text-white/85 backdrop-blur">
+                    Sample layout
+                  </span>
+                )}
+                {!project.image && !project.demo && (
+                  <span class="absolute left-2.5 top-2.5 rounded-full border border-white/15 bg-black/45 px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-wider text-white/85 backdrop-blur">
+                    Screenshot coming soon
+                  </span>
+                )}
+              </span>
+
+              <span class="flex flex-col gap-1.5 p-4">
+                <span class="flex items-center justify-between gap-2">
+                  <span class="font-display text-[0.95rem] font-bold text-ink transition group-hover:text-accent">
+                    {project.title}
+                  </span>
+                  <span class="text-[0.65rem] font-semibold uppercase tracking-wider text-accent">
+                    {project.category}
+                  </span>
+                </span>
+                <span class="line-clamp-2 text-[0.8rem] leading-relaxed text-muted">
+                  {project.description}
+                </span>
+                <span class="mt-1 flex flex-wrap gap-1">
+                  {project.tech.slice(0, 3).map((tech) => (
+                    <span class="chip px-2 py-0.5 text-[0.65rem]">{tech}</span>
+                  ))}
+                </span>
+              </span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p id="filter-empty" class="mt-6 hidden text-sm text-muted" role="status">
+      No projects in this category yet — the next one is in progress.
+    </p>
+  </div>
+</section>
+
+<!-- Coming soon: AI automation case studies -->
+<section class="section scroll-mt-24" aria-labelledby="coming-soon-heading">
+  <div class="shell">
+    <div class="flex flex-col items-center gap-4">
+      <h2 class="display-2 max-w-xl text-center font-bold" id="coming-soon-heading">
+        Coming soon: AI automation case studies
+      </h2>
+      <p class="text-xs text-muted text-center max-w-md">
+        A selection of AI automation case studies will be added here shortly. I am currently building real workflows with n8n, Make, and Zapier for client projects, and will showcase them here as they wrap up.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Project dialog -->
+
+<!-- ===================== Project dialog ===================== -->
+<dialog
+  id="project-dialog"
+  class="mx-auto w-[min(94vw,44rem)] rounded-2xl border border-line bg-surface p-0 text-ink shadow-lift backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+  aria-labelledby="project-dialog-title"
+>
+  <div class="flex flex-col">
+    <div class="relative aspect-[16/9] w-full overflow-hidden rounded-t-2xl bg-surface-2">
+      <div id="project-dialog-art" class="size-full"></div>
+      <button
+        type="button"
+        id="project-close"
+        class="absolute right-3 top-3 grid size-9 place-items-center rounded-full border border-white/15 bg-black/50 text-white backdrop-blur transition hover:bg-black/70"
+        aria-label="Close project details"
+      >
+        <Icon name="x" size={17} />
+      </button>
+    </div>
+
+    <div class="p-5 sm:p-7">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="project-dialog-category" class="chip border-accent/30 bg-tint text-accent"></span>
+        <span id="project-dialog-demo" class="chip hidden">Design template — not a client claim</span>
+      </div>
+
+      <h3 id="project-dialog-title" class="mt-3 font-display text-xl font-bold sm:text-2xl"></h3>
+      <p id="project-dialog-description" class="mt-2 text-sm leading-relaxed text-muted"></p>
+
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        <div>
+          <p class="text-[0.68rem] font-semibold uppercase tracking-wider text-muted">What was built</p>
+          <p id="project-dialog-scope" class="mt-1 text-sm text-ink"></p>
+        </div>
+        <div>
+          <p class="text-[0.68rem] font-semibold uppercase tracking-wider text-muted">Tools used</p>
+          <ul id="project-dialog-tech" class="mt-1.5 flex flex-wrap gap-1.5"></ul>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-line pt-5">
+        <a id="project-dialog-live" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">
+          Visit live site
+          <Icon name="arrow-up-right" size={14} strokeWidth={2.2} />
+        </a>
+        <a id="project-dialog-hire" href={withBase('/#contact')} class="btn btn-ghost btn-sm">
+          Start a similar project
+        </a>
+        <button type="button" id="project-dialog-dismiss" class="btn btn-ghost btn-sm ml-auto" data-dialog-dismiss>
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- Project data for the dialog (JSON, no runtime fetching) -->
+<script type="application/json" id="project-data" set:html={JSON.stringify(projects)} />
+
+<script>
+  import { withBase } from '../config';
+
+  /* ---------------- Project filters + dialog ---------------- */
+  const grid = document.getElementById('project-grid');
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-project-item]'));
+  const empty = document.getElementById('filter-empty');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter || 'All';
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.setAttribute('aria-pressed', String(active));
+        b.classList.toggle('border-transparent', active);
+        b.classList.toggle('bg-gradient-to-r', active);
+        b.classList.toggle('from-accent', active);
+        b.classList.toggle('to-accent-2', active);
+        b.classList.toggle('text-on-accent', active);
+        b.classList.toggle('border-line', !active);
+        b.classList.toggle('bg-surface/60', !active);
+        b.classList.toggle('text-muted', !active);
+        b.classList.toggle('hover:text-ink', !active);
+      });
+
+      let visible = 0;
+      items.forEach((item) => {
+        const tags = (item.dataset.tags || '').split(' ');
+        const match = filter === 'All' || tags.includes(filter);
+        item.classList.toggle('hidden', !match);
+        if (match) visible++;
+      });
+      empty?.classList.toggle('hidden', visible > 0);
+      grid?.setAttribute('aria-busy', 'false');
+    });
+  });
+
+  // Dialog
+  type ProjectData = {
+    slug: string;
+    title: string;
+    category: string;
+    description: string;
+    scope: string;
+    tech: string[];
+    liveUrl: string;
+    image?: string;
+    demo?: boolean;
+  };
+
+  const dataEl = document.getElementById('project-data');
+  const list: ProjectData[] = dataEl ? JSON.parse(dataEl.textContent || '[]') : [];
+  const dialog = document.getElementById('project-dialog') as HTMLDialogElement | null;
+  const art = document.getElementById('project-dialog-art');
+  const fields = {
+    title: document.getElementById('project-dialog-title'),
+    category: document.getElementById('project-dialog-category'),
+    description: document.getElementById('project-dialog-description'),
+    scope: document.getElementById('project-dialog-scope'),
+    tech: document.getElementById('project-dialog-tech'),
+    live: document.getElementById('project-dialog-live') as HTMLAnchorElement | null,
+    demo: document.getElementById('project-dialog-demo'),
+  };
+
+  function openProject(slug: string) {
+    const project = list.find((p) => p.slug === slug);
+    if (!project || !dialog) return;
+
+    if (fields.title) fields.title.textContent = project.title;
+    if (fields.category) fields.category.textContent = project.category;
+    if (fields.description) fields.description.textContent = project.description;
+    if (fields.scope) fields.scope.textContent = project.scope;
+    if (fields.tech) {
+      fields.tech.innerHTML = '';
+      project.tech.forEach((tech) => {
+        const li = document.createElement('li');
+        li.className = 'chip';
+        li.textContent = tech;
+        fields.tech!.appendChild(li);
+      });
+    }
+    if (fields.demo) fields.demo.classList.toggle('hidden', !project.demo);
+
+    if (fields.live) {
+      if (project.liveUrl) {
+        fields.live.href = project.liveUrl;
+        fields.live.setAttribute('target', '_blank');
+        fields.live.setAttribute('rel', 'noopener noreferrer');
+        fields.live.firstChild!.textContent = 'Visit live site ';
+      } else {
+        // Demo entry: reuse the link slot to send people to the contact section.
+        fields.live.href = withBase('/#contact');
+        fields.live.removeAttribute('target');
+        fields.live.removeAttribute('rel');
+        fields.live.firstChild!.textContent = 'Discuss this layout ';
+      }
+    }
+
+    // Show the screenshot in the dialog header, or clone the fallback artwork.
+    if (art) {
+      art.innerHTML = '';
+      if (project.image) {
+        const img = document.createElement('img');
+        img.src = withBase(project.image);
+        img.alt = `${project.title} website screenshot`;
+        img.className = 'size-full object-cover';
+        art.appendChild(img);
+      } else {
+        const source = document.querySelector<HTMLElement>(`[data-project-open="${slug}"] svg`);
+        if (source) art.appendChild(source.cloneNode(true));
+      }
+    }
+
+    dialog.showModal();
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeProject() {
+    dialog?.close();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-project-open]').forEach((trigger) => {
+    trigger.addEventListener('click', () => openProject(trigger.dataset.projectOpen || ''));
+  });
+
+  document.getElementById('project-close')?.addEventListener('click', closeProject);
+  document.querySelectorAll('[data-dialog-dismiss]').forEach((el) => el.addEventListener('click', closeProject));
+
+  dialog?.addEventListener('close', () => {
+    document.body.style.overflow = '';
+  });
+
+  // Click on the backdrop closes the dialog.
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) closeProject();
+  });
+
+  // The hire link inside the dialog should also close it.
+  document.getElementById('project-dialog-hire')?.addEventListener('click', () => closeProject());
+</script>

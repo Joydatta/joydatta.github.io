@@ -1,0 +1,117 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+import { introVideo, withBase, siteUrl } from '../config';
+
+const youtubeId = introVideo.youtubeId.trim();
+const hasVideo = youtubeId.length > 0;
+const videoUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(youtubeId)}`;
+const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}`;
+const thumbnailUrl = `https://i.ytimg.com/vi/${encodeURIComponent(youtubeId)}/hqdefault.jpg`;
+
+const videoLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: introVideo.title,
+  description: introVideo.title,
+  thumbnailUrl: [thumbnailUrl],
+  embedUrl,
+  contentUrl: videoUrl,
+  url: withBase('/#intro-video'),
+  publisher: {
+    '@type': 'Person',
+    name: 'Joy Datta',
+    url: siteUrl,
+  },
+};
+---
+
+{
+  hasVideo && (
+    <section id="intro-video" class="section scroll-mt-24" aria-labelledby="intro-video-heading">
+      <div class="shell">
+        <SectionHeading
+          eyebrow="Intro video"
+          title={introVideo.title}
+          align="center"
+          id="intro-video-heading"
+        />
+
+        <div class="mx-auto mt-10 max-w-3xl" data-reveal>
+          <div
+            class="relative aspect-video overflow-hidden rounded-2xl border border-line bg-surface-2 shadow-lift"
+            data-video-root
+            data-youtube-id={youtubeId}
+            data-video-title={introVideo.title}
+          >
+            <a
+              href={videoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group absolute inset-0 block"
+              data-video-play
+              aria-label={`Play video: ${introVideo.title}`}
+            >
+              <img
+                src={thumbnailUrl}
+                alt={`Video preview: ${introVideo.title}`}
+                width="480"
+                height="360"
+                loading="lazy"
+                decoding="async"
+                class="size-full object-cover transition duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
+              />
+              <span
+                class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent"
+                aria-hidden="true"
+              ></span>
+              <span class="absolute inset-0 grid place-items-center">
+                <span class="grid size-16 place-items-center rounded-full bg-gradient-to-br from-accent to-accent-2 text-on-accent shadow-lift transition group-hover:scale-105 motion-reduce:transition-none sm:size-20">
+                  <Icon name="play" size={26} class="translate-x-0.5 fill-current" />
+                </span>
+              </span>
+              <span class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
+                <Icon name="circle-play" size={13} />
+                Play on YouTube
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script type="application/ld+json" set:html={JSON.stringify(videoLd)} />
+  )
+}
+
+<script>
+  (() => {
+    const roots = document.querySelectorAll<HTMLElement>('[data-video-root]');
+    roots.forEach((root) => {
+      const trigger = root.querySelector<HTMLAnchorElement>('[data-video-play]');
+      const id = root.dataset.youtubeId || '';
+      if (!trigger || !id) return;
+
+      trigger.addEventListener('click', (event) => {
+        const mouseEvent = event as MouseEvent;
+        if (mouseEvent.metaKey || mouseEvent.ctrlKey || mouseEvent.shiftKey || mouseEvent.altKey) {
+          return;
+        }
+        if (typeof mouseEvent.button === 'number' && mouseEvent.button !== 0) return;
+
+        event.preventDefault();
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+        iframe.title = root.dataset.videoTitle || 'Intro video';
+        iframe.className = 'absolute inset-0 size-full border-0';
+        iframe.setAttribute(
+          'allow',
+          'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+        );
+        iframe.setAttribute('allowfullscreen', '');
+        iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        trigger.replaceWith(iframe);
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,466 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+import { healthCheckCopy as copy } from '../data/healthcheck';
+import { whatsappUrl, email, whatsappNumber, pagespeedApiKey } from '../config';
+---
+
+<section id="health-check" class="section scroll-mt-24" aria-labelledby="health-check-heading">
+  <div class="shell">
+    <SectionHeading
+      eyebrow={copy.eyebrow}
+      title={copy.title}
+      accent={copy.accent}
+      align="center"
+      id="health-check-heading"
+      body={copy.body}
+    />
+
+    <div class="mx-auto mt-10 max-w-4xl" data-reveal>
+      <!-- No-JS fallback: visible unless the inline script in <head> adds js-reveal -->
+      <div class="hc-fallback card p-6 text-center text-sm leading-relaxed text-muted sm:p-8">
+        {copy.noJsFallback}{' '}
+        <a
+          href="https://pagespeed.web.dev/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="link-underline text-ink">{copy.noJsLinkLabel}</a>.
+      </div>
+
+      <div
+        class="hc-interactive card p-6 sm:p-8"
+        data-healthcheck
+        data-wa-number={whatsappNumber}
+        data-email={email}
+        data-api-key={pagespeedApiKey}
+      >
+        <form id="hc-form" class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-end" novalidate>
+          <div class="hc-field">
+            <label for="hc-url">{copy.urlLabel}</label>
+            <input
+              id="hc-url"
+              name="url"
+              type="text"
+              inputmode="url"
+              autocomplete="url"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="https://example.com"
+              required
+              aria-describedby="hc-hint hc-url-error"
+            />
+            <p id="hc-hint" class="mt-1.5 text-xs leading-relaxed text-muted">{copy.hint}</p>
+            <p
+              id="hc-url-error"
+              class="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400"
+              role="alert"
+              hidden
+            ></p>
+          </div>
+
+          <fieldset class="hc-device">
+            <legend>{copy.deviceLegend}</legend>
+            <div class="grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface-2/60 p-1">
+              <label class="hc-seg">
+                <input type="radio" name="hc-device" value="mobile" class="sr-only" checked />
+                <Icon name="smartphone" size={15} />
+                <span>{copy.mobile}</span>
+              </label>
+              <label class="hc-seg">
+                <input type="radio" name="hc-device" value="desktop" class="sr-only" />
+                <Icon name="monitor" size={15} />
+                <span>{copy.desktop}</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <button type="submit" id="hc-submit" class="btn btn-primary w-full lg:w-auto">
+            <span id="hc-submit-label">{copy.submit}</span>
+            <Icon name="gauge" size={16} />
+          </button>
+        </form>
+
+        <p id="hc-announce" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+
+        <!-- API / network / timeout error -->
+        <div
+          id="hc-error"
+          class="mt-5 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm"
+          role="alert"
+          hidden
+        >
+          <p id="hc-error-text" class="font-medium text-red-700 dark:text-red-300"></p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <a
+              id="hc-error-fallback"
+              href="https://pagespeed.web.dev/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-ghost btn-sm"
+            >
+              <Icon name="external-link" size={14} />
+              {copy.errorFallbackLabel}
+            </a>
+            <a
+              id="hc-error-wa"
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-ghost btn-sm"
+            >
+              <Icon name="message-circle" size={14} />
+              {copy.errorWhatsApp}
+            </a>
+          </div>
+        </div>
+
+        <!-- Loading state with rotating status text -->
+        <div id="hc-loading" class="mt-6" hidden>
+          <div class="flex items-center gap-3" role="status" aria-live="polite" aria-atomic="true">
+            <span
+              class="size-5 shrink-0 animate-spin rounded-full border-2 border-accent/30 border-t-accent motion-reduce:animate-none"
+              aria-hidden="true"></span>
+            <p id="hc-status" class="text-sm font-medium text-ink">{copy.loadingStatus[0]}</p>
+          </div>
+          <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-hidden="true">
+            {
+              [0, 1, 2, 3].map(() => (
+                <div class="flex flex-col items-center gap-2.5 rounded-xl border border-line p-4">
+                  <span class="hc-skeleton size-16 rounded-full sm:size-20" />
+                  <span class="hc-skeleton h-3 w-16 rounded-full" />
+                </div>
+              ))
+            }
+          </div>
+          <div class="mt-3 grid gap-2.5" aria-hidden="true">
+            <span class="hc-skeleton h-3 w-full rounded-full"></span>
+            <span class="hc-skeleton h-3 w-4/5 rounded-full"></span>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div id="hc-results" class="mt-7" hidden>
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-line pb-4 text-sm text-muted">
+            <Icon name="globe" size={15} class="shrink-0 text-accent" />
+            <span>{copy.testedLabel}:</span>
+            <span class="break-all font-medium text-ink" data-hc-tested-url></span>
+            <span class="chip border-accent/30 bg-tint text-accent" data-hc-tested-strategy></span>
+          </div>
+
+          <ul class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {
+              copy.gauges.map((gauge) => (
+                <li
+                  class="hc-gauge flex flex-col items-center gap-2 text-center"
+                  data-hc-gauge={gauge.id}
+                  role="img"
+                  aria-label={`${gauge.label}: not tested`}
+                >
+                  <div class="hc-ring" aria-hidden="true">
+                    <span class="hc-score font-display" data-hc-score>
+                      {copy.emptyValue}
+                    </span>
+                  </div>
+                  <span class="text-xs font-semibold text-ink" aria-hidden="true">
+                    {gauge.label}
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+
+          <div class="mt-7">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">
+              {copy.metricsTitle}
+            </h3>
+            <dl class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+              {
+                copy.metrics.map((metric) => (
+                  <div class="rounded-xl border border-line bg-surface-2/50 p-3">
+                    <dt class="text-[0.68rem] font-semibold uppercase tracking-wider text-muted">
+                      {metric.abbr}
+                      {metric.label !== metric.abbr && (
+                        <span class="sr-only"> — {metric.label}</span>
+                      )}
+                    </dt>
+                    <dd
+                      class="mt-1 break-words font-display text-base font-bold text-ink"
+                      data-hc-metric={metric.id}
+                    >
+                      {copy.emptyValue}
+                    </dd>
+                  </div>
+                ))
+              }
+            </dl>
+          </div>
+
+          <div class="mt-7">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">
+              {copy.auditsTitle}
+            </h3>
+            <ul id="hc-audits" class="mt-3 flex flex-col gap-2"></ul>
+            <p id="hc-no-audits" class="mt-3 text-sm text-muted" hidden>{copy.noAudits}</p>
+          </div>
+
+          <div class="mt-7 rounded-2xl border border-accent/30 bg-tint/60 p-5 sm:p-6">
+            <p class="eyebrow">
+              <span class="marker" aria-hidden="true" />
+              {copy.ctaEyebrow}
+            </p>
+            <p id="hc-cta-heading" class="mt-3 font-display text-lg font-bold text-ink sm:text-xl">
+            </p>
+            <div class="mt-4 flex flex-col gap-2 sm:flex-row">
+              <a
+                id="hc-cta-wa"
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary w-full sm:w-auto"
+              >
+                <Icon name="message-circle" size={16} />
+                {copy.ctaWhatsApp}
+              </a>
+              <a id="hc-cta-mail" href={`mailto:${email}`} class="btn btn-ghost w-full sm:w-auto">
+                <Icon name="mail" size={16} />
+                {copy.ctaEmail}
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <p class="mt-6 border-t border-line pt-4 text-xs leading-relaxed text-muted">
+          {copy.disclaimer}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const section = document.getElementById('health-check');
+    if (!section) return;
+
+    // Guard against a native form submit reloading the page before the lazy
+    // module has attached its submit handler.
+    section.querySelector('form')?.addEventListener('submit', (event) => event.preventDefault());
+
+    let started = false;
+    let observer: IntersectionObserver | null = null;
+
+    function cleanup() {
+      section?.removeEventListener('pointerdown', onInteract);
+      section?.removeEventListener('focusin', onInteract);
+      observer?.disconnect();
+      observer = null;
+    }
+
+    function load() {
+      if (started) return;
+      started = true;
+      import('../scripts/healthcheck.ts')
+        .then(() => cleanup())
+        .catch(() => {
+          started = false;
+        });
+    }
+
+    function onInteract() {
+      load();
+    }
+
+    section.addEventListener('pointerdown', onInteract);
+    section.addEventListener('focusin', onInteract);
+
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) load();
+        },
+        { rootMargin: '200px 0px' }
+      );
+      observer.observe(section);
+    } else {
+      load();
+    }
+  })();
+</script>
+
+<style>
+  /* Hide the interactive widget until JS is confirmed, and show the fallback
+     only when JavaScript is unavailable. */
+  .hc-interactive {
+    display: none;
+  }
+
+  :global(html.js-reveal) .hc-interactive {
+    display: block;
+  }
+
+  :global(html.js-reveal) .hc-fallback {
+    display: none;
+  }
+
+  .hc-field label,
+  .hc-device legend {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .hc-field input {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    padding: 0.65rem 0.8rem;
+    font-size: 0.875rem;
+    color: var(--ink);
+    transition:
+      border-color 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+
+  .hc-field input::placeholder {
+    color: var(--muted);
+    opacity: 0.65;
+  }
+
+  .hc-field input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+
+  .hc-field input[aria-invalid='true'] {
+    border-color: #f87171;
+  }
+
+  .hc-device {
+    min-width: 0;
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hc-device > div {
+    min-height: 2.95rem;
+    align-items: stretch;
+  }
+
+  .hc-seg {
+    position: relative;
+    display: flex;
+    min-height: 2.4rem;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border-radius: 0.65rem;
+    padding: 0.45rem 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    transition:
+      background 0.16s ease,
+      color 0.16s ease;
+  }
+
+  .hc-seg:hover {
+    color: var(--ink);
+  }
+
+  .hc-seg:has(input:checked) {
+    background-image: linear-gradient(110deg, var(--accent), var(--accent-2));
+    color: var(--on-accent);
+  }
+
+  .hc-seg:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .hc-gauge {
+    --pct: 0%;
+    --ring-color: var(--line);
+  }
+
+  .hc-ring {
+    position: relative;
+    display: grid;
+    width: 5.25rem;
+    height: 5.25rem;
+    place-items: center;
+    border-radius: 999px;
+    background: conic-gradient(var(--ring-color) var(--pct), var(--surface-2) 0);
+    transition: background 0.3s ease;
+  }
+
+  .hc-ring::before {
+    content: '';
+    position: absolute;
+    inset: 0.5rem;
+    border-radius: 999px;
+    background: var(--surface);
+  }
+
+  .hc-score {
+    position: relative;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hc-gauge[data-rating='good'] {
+    --ring-color: #10b981;
+  }
+
+  .hc-gauge[data-rating='average'] {
+    --ring-color: #f59e0b;
+  }
+
+  .hc-gauge[data-rating='poor'] {
+    --ring-color: #ef4444;
+  }
+
+  .hc-gauge[data-rating='none'] {
+    --ring-color: var(--line);
+  }
+
+  .hc-skeleton {
+    display: block;
+    background: linear-gradient(
+      90deg,
+      var(--surface-2) 25%,
+      color-mix(in srgb, var(--line) 75%, var(--surface-2)) 50%,
+      var(--surface-2) 75%
+    );
+    background-size: 200% 100%;
+    animation: hc-shimmer 1.4s linear infinite;
+  }
+
+  @keyframes hc-shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hc-skeleton {
+      animation: none;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hc-device > div {
+      min-width: 12.5rem;
+    }
+  }
+</style>

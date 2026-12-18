@@ -1,0 +1,186 @@
+---
+import Icon from './Icon.astro';
+import { withBase } from '../config';
+import type { BeforeAfterItem } from '../data/beforeAfter';
+
+interface Props {
+  item: BeforeAfterItem;
+  width?: number;
+  height?: number;
+  initial?: number;
+}
+
+const { item, width = 1200, height = 750, initial = 50 } = Astro.props;
+const start = Math.min(100, Math.max(0, initial));
+---
+
+<figure class="ba card overflow-hidden p-0" data-ba style={`--pos:${start}%`}>
+  <div class="relative aspect-[16/10] select-none overflow-hidden bg-surface-2">
+    <img
+      src={withBase(item.beforeImage)}
+      alt={`${item.title} — before`}
+      width={width}
+      height={height}
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+      class="pointer-events-none absolute inset-0 size-full object-cover"
+    />
+    <img
+      src={withBase(item.afterImage)}
+      alt={`${item.title} — after`}
+      width={width}
+      height={height}
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+      class="ba-after pointer-events-none absolute inset-0 size-full object-cover"
+    />
+
+    <span class="ba-chip left-3">Before</span>
+    <span class="ba-chip right-3">After</span>
+
+    <div class="ba-divider" aria-hidden="true">
+      <span class="ba-handle">
+        <Icon name="chevron-left" size={13} strokeWidth={2.4} />
+        <Icon name="chevron-right" size={13} strokeWidth={2.4} />
+      </span>
+    </div>
+
+    <input
+      type="range"
+      class="ba-range"
+      min="0"
+      max="100"
+      step="1"
+      value={start}
+      aria-label={`Compare before and after: ${item.title}`}
+    />
+  </div>
+
+  <figcaption class="p-5">
+    <p class="font-display text-base font-bold text-ink">{item.title}</p>
+    <p class="mt-1 text-sm leading-relaxed text-muted">{item.caption}</p>
+  </figcaption>
+</figure>
+
+<script>
+  (() => {
+    const figures = document.querySelectorAll<HTMLElement>('[data-ba]');
+    figures.forEach((figure) => {
+      const range = figure.querySelector<HTMLInputElement>('.ba-range');
+      if (!range) return;
+      const update = () => {
+        figure.style.setProperty('--pos', `${range.value}%`);
+      };
+      range.addEventListener('input', update);
+      update();
+    });
+  })();
+</script>
+
+<style>
+  .ba {
+    position: relative;
+  }
+
+  .ba:has(.ba-range:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .ba-after {
+    clip-path: inset(0 0 0 var(--pos));
+  }
+
+  .ba-chip {
+    position: absolute;
+    top: 0.75rem;
+    z-index: 2;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--page) 80%, transparent);
+    padding: 0.3rem 0.7rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    backdrop-filter: blur(6px);
+  }
+
+  .ba-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    z-index: 3;
+    width: 2px;
+    margin-left: -1px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.22);
+    pointer-events: none;
+  }
+
+  .ba-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    transform: translate(-50%, -50%);
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.28);
+  }
+
+  .ba-handle :global(svg) {
+    margin: 0 -2px;
+  }
+
+  .ba-range {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+  }
+
+  .ba-range::-webkit-slider-runnable-track {
+    height: 100%;
+    background: transparent;
+  }
+
+  .ba-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 2.5rem;
+    height: 100%;
+  }
+
+  .ba-range::-moz-range-track {
+    height: 100%;
+    background: transparent;
+  }
+
+  .ba-range::-moz-range-thumb {
+    width: 2.5rem;
+    height: 100%;
+    border: 0;
+    background: transparent;
+  }
+</style>

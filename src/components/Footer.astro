@@ -1,0 +1,104 @@
+---
+import Icon from './Icon.astro';
+import { socials, navLinks } from '../data/site';
+import { name, email, title, withBase } from '../config';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="no-print border-t border-line bg-surface/40">
+  <div class="shell py-12">
+    <div class="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div>
+        <a href={withBase('/')} class="inline-flex items-center gap-2.5 text-ink">
+          <span class="grid size-9 place-items-center rounded-[0.65rem] bg-gradient-to-br from-accent to-accent-2 text-on-accent">
+            <svg viewBox="0 0 24 24" class="size-5" aria-hidden="true" focusable="false">
+              <path
+                d="M14.5 6.5v7.25a3.75 3.75 0 0 1-7.5 0"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path>
+              <circle cx="16.6" cy="17.4" r="1.35" fill="currentColor"></circle>
+            </svg>
+          </span>
+          <span class="font-display text-base font-bold">{name}</span>
+        </a>
+        <p class="mt-3 max-w-xs text-sm leading-relaxed text-muted">
+          {title} — building fast, SEO-ready WordPress sites and AI automation for businesses worldwide.
+        </p>
+        <a href={`mailto:${email}`} class="mt-3 inline-block text-sm font-medium text-accent hover:underline">
+          {email}
+        </a>
+      </div>
+
+      <nav aria-label="Footer navigation">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-muted">Sections</h2>
+        <ul class="mt-3 grid grid-cols-2 gap-2">
+          {
+            navLinks.map((link) => (
+              <li>
+                <a href={withBase(`/${link.href}`)} class="text-sm text-muted transition hover:text-accent">
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <h2 class="mt-5 text-xs font-semibold uppercase tracking-wider text-muted">Resources</h2>
+        <ul class="mt-3 grid grid-cols-2 gap-2">
+          <li>
+            <a href={withBase('/#health-check')} class="text-sm text-muted transition hover:text-accent">
+              Health check
+            </a>
+          </li>
+          <li>
+            <a href={withBase('/onboarding')} class="text-sm text-muted transition hover:text-accent">
+              Onboarding checklist
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div>
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-muted">Elsewhere</h2>
+        <ul class="mt-3 flex flex-wrap gap-2">
+          {
+            socials.map((social) => {
+              // Hide social link when href is empty, a placeholder, or contains "your-username"/"your-handle".
+              const isRealUrl = typeof social.href === 'string' &&
+                !social.href.startsWith('your-username') &&
+                !social.href.startsWith('your-handle') &&
+                social.href.trim().length > 0;
+              if (social.conditional && !isRealUrl) return null;
+              return (
+                <li>
+                  <a
+                    href={social.href}
+                    target={social.external ? '_blank' : undefined}
+                    rel={social.external ? 'noopener noreferrer' : undefined}
+                    class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/60 px-3 py-1.5 text-xs font-medium text-muted transition hover:border-accent/40 hover:text-accent"
+                  >
+                    <Icon name={social.icon} size={13} />
+                    {social.label}
+                  </a>
+                </li>
+              )
+            })
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-10 flex flex-col items-center justify-between gap-3 border-t border-line pt-6 sm:flex-row">
+      <p class="text-xs text-muted">© {year} {name}. All rights reserved.</p>
+      <div class="flex items-center gap-4">
+        <a href={withBase('/#top')} class="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition hover:text-accent">
+          <Icon name="arrow-up" size={13} />
+          Back to top
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>

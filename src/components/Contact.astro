@@ -1,0 +1,489 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+import Flag from './Flag.astro';
+import BriefBuilder from './BriefBuilder.astro';
+import {
+  email,
+  phone,
+  whatsappUrl,
+  whatsappNumber,
+  bookingUrl,
+  fiverrGigUrl,
+  web3formsKey,
+  availability,
+  timezone,
+  location,
+  workingHours,
+  offers,
+  withBase,
+} from '../config';
+import { clientCountries } from '../data/countries';
+import { freeAudit } from '../data/audit';
+
+const hasKey = !!web3formsKey && !web3formsKey.startsWith('YOUR_');
+const isDev = import.meta.env.DEV;
+const formEnabled = hasKey;
+const auditWhatsApp = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(freeAudit.whatsappMessage)}`;
+const auditEmail = `mailto:${email}?subject=${encodeURIComponent(freeAudit.emailSubject)}&body=${encodeURIComponent(freeAudit.emailBody)}`;
+---
+
+<section id="contact" class="section scroll-mt-24" aria-labelledby="contact-heading">
+  <div class="shell">
+    <SectionHeading
+      eyebrow="Contact"
+      title="Tell me about your"
+      accent="project"
+      align="center"
+      id="contact-heading"
+      body="Send a short brief and I will reply with a realistic timeline, a plan and a price. No obligation."
+    />
+
+    <p class="mt-5 text-center text-sm leading-relaxed text-muted" data-reveal>
+      Starting a project?{' '}
+      <a href={withBase('/onboarding')} class="link-underline font-medium text-ink">
+        See the onboarding checklist
+      </a>{' '}
+      — what I need from you to start quickly.
+    </p>
+
+    <div class="mt-10">
+      <BriefBuilder />
+    </div>
+
+    <div class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
+      <!-- Form -->
+      <div class="card p-6 sm:p-7" data-reveal>
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="font-display text-base font-bold">Send a message</h3>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-accent">
+            <span class="relative flex size-2">
+              <span class="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70 motion-reduce:animate-none"></span>
+              <span class="relative inline-flex size-2 rounded-full bg-accent"></span>
+            </span>
+            {availability}
+          </span>
+        </div>
+
+        <form
+          id="contact-form"
+          class="mt-5"
+          action="https://api.web3forms.com/submit"
+          method="POST"
+          data-access-key={hasKey ? web3formsKey : ''}
+          novalidate
+        >
+          <input type="hidden" name="access_key" value={hasKey ? web3formsKey : ''} />
+          <input type="hidden" name="subject" value="New enquiry from your portfolio website" />
+          <input type="hidden" name="from_name" value="Portfolio contact form" />
+          <!-- Honeypot: real users never see or fill this -->
+          <div class="hidden" aria-hidden="true">
+            <label for="botcheck">Leave this field empty</label>
+            <input type="text" id="botcheck" name="botcheck" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="field">
+              <label for="name">Your name</label>
+              <input id="name" name="name" type="text" autocomplete="name" required minlength="2" placeholder="Jane Cooper" />
+              <p class="field-error" data-error-for="name"></p>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" required placeholder="jane@company.com" />
+              <p class="field-error" data-error-for="email"></p>
+            </div>
+          </div>
+
+          <div class="field mt-4">
+            <label for="project-type">Project type <span class="font-normal text-muted">(optional)</span></label>
+            <select id="project-type" name="project_type">
+              <option value="">Select one…</option>
+              <option>WordPress website</option>
+              <option>WooCommerce store</option>
+              <option>Redesign / speed optimisation</option>
+              <option>SEO</option>
+              <option>AI automation</option>
+              <option>Maintenance / bug fixing</option>
+              <option>Something else</option>
+            </select>
+          </div>
+
+          <div class="field mt-4">
+            <label for="message">Project details</label>
+            <textarea
+              id="message"
+              name="message"
+              rows="5"
+              required
+              minlength="20"
+              placeholder="What are you building, who is it for, and when would you like it live?"></textarea>
+            <p class="field-error" data-error-for="message"></p>
+          </div>
+
+          <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <button
+              type="submit"
+              id="contact-submit"
+              class="btn btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              disabled={!formEnabled}
+            >
+              <span id="contact-submit-label">{formEnabled ? 'Send message' : 'Please email or WhatsApp me'}</span>
+              <Icon name="send" size={16} />
+            </button>
+            <p class="text-xs leading-relaxed text-muted">
+              Prefer email?{' '}
+              <a href={`mailto:${email}`} class="link-underline break-all">{email}</a>
+            </p>
+          </div>
+
+          <!-- Status messages -->
+          <div id="form-status" class="mt-4 hidden rounded-xl border p-3.5 text-sm" role="status" aria-live="polite"></div>
+
+          {!hasKey && !isDev && (
+            <p class="mt-4 rounded-xl border border-line bg-surface-2 p-3.5 text-sm leading-relaxed text-muted">
+              The form is not connected right now. Email{' '}
+              <a href={`mailto:${email}`} class="link-underline break-all">{email}</a>{' '}
+              or{' '}
+              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="link-underline">
+                message me on WhatsApp
+              </a>{' '}
+              and I will reply quickly.
+            </p>
+          )}
+
+          {!hasKey && isDev && (
+            <p class="mt-4 rounded-xl border border-dashed border-amber-500/40 bg-amber-500/5 p-3 text-xs leading-relaxed text-amber-600 dark:text-amber-400">
+              <strong>Setup note:</strong> add your Web3Forms access key to
+              <code class="font-mono">src/config.ts</code> to enable form delivery. Until then, please use
+              email or WhatsApp.
+            </p>
+          )}
+        </form>
+      </div>
+
+      <!-- Direct contact -->
+      <div class="flex flex-col gap-4">
+        <div class="card p-6 sm:p-7" data-reveal>
+          <h3 class="font-display text-base font-bold">Prefer to talk directly?</h3>
+          <ul class="mt-4 flex flex-col gap-2.5">
+            <li>
+              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="contact-row group">
+                <span class="icon-tile size-9 rounded-lg">
+                  <Icon name="message-circle" size={16} />
+                </span>
+                <span class="min-w-0">
+                  <span class="block text-sm font-semibold text-ink group-hover:text-accent">WhatsApp</span>
+                  <span class="block truncate text-xs text-muted">{phone}</span>
+                </span>
+                <Icon name="arrow-up-right" size={15} class="ml-auto shrink-0 text-muted transition group-hover:text-accent" />
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${email}`} class="contact-row group">
+                <span class="icon-tile size-9 rounded-lg">
+                  <Icon name="mail" size={16} />
+                </span>
+                <span class="min-w-0">
+                  <span class="block text-sm font-semibold text-ink group-hover:text-accent">Email</span>
+                  <span class="block truncate text-xs text-muted">{email}</span>
+                </span>
+                <Icon name="arrow-right" size={15} class="ml-auto shrink-0 text-muted transition group-hover:text-accent" />
+              </a>
+            </li>
+            <li>
+              <a
+                href={bookingUrl
+                  ? bookingUrl
+                  : `https://wa.me/${whatsappNumber.replace('+', '')}?text=Hi%20Joy%2CI%27d%20like%20to%20discuss%20a%20website%20project.`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="contact-row group">
+                <span class="icon-tile size-9 rounded-lg">
+                  <Icon name="calendar" size={16} />
+                </span>
+                <span class="min-w-0">
+                  <span class="block text-sm font-semibold text-ink group-hover:text-accent">Book a call</span>
+                  <span class="block text-xs text-muted">15-minute intro, your time zone</span>
+                </span>
+                <Icon name="arrow-up-right" size={15} class="ml-auto shrink-0 text-muted transition group-hover:text-accent" />
+              </a>
+            </li>
+            <li>
+              <a href={fiverrGigUrl} target="_blank" rel="noopener noreferrer" class="contact-row group">
+                <span class="icon-tile size-9 rounded-lg">
+                  <Icon name="star" size={16} />
+                </span>
+                <span class="min-w-0">
+                  <span class="block text-sm font-semibold text-ink group-hover:text-accent">Hire me on Fiverr</span>
+                  <span class="block text-xs text-muted">Level 2 Seller · 5.0 rating</span>
+                </span>
+                <Icon name="arrow-up-right" size={15} class="ml-auto shrink-0 text-muted transition group-hover:text-accent" />
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card p-5" data-reveal>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">Details</h3>
+          <dl class="mt-3 grid gap-3 text-sm">
+            <div class="flex items-start gap-2.5">
+              <Icon name="map-pin" size={15} class="mt-0.5 shrink-0 text-accent" />
+              <div>
+                <dt class="text-xs text-muted">Based in</dt>
+                <dd class="text-ink">{location}</dd>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <Icon name="clock" size={15} class="mt-0.5 shrink-0 text-accent" />
+              <div>
+                <dt class="text-xs text-muted">Working hours</dt>
+                <dd class="text-ink">
+                  {workingHours ? `${workingHours.start}–${workingHours.end} ${timezone} · flexible for calls` : `Flexible · ${timezone} · calls in your time zone`}
+                </dd>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <Icon name="globe" size={15} class="mt-0.5 shrink-0 text-accent" />
+              <div>
+                <dt class="text-xs text-muted">Clients in</dt>
+                <dd class="mt-1 flex flex-wrap gap-x-2.5 gap-y-1 text-ink">
+                  {
+                    clientCountries.map((country) => (
+                      <span class="inline-flex items-center gap-1">
+                        <Flag code={country.code} class="h-3 w-[1.125rem]" />
+                        {country.name}
+                      </span>
+                    ))
+                  }
+                </dd>
+              </div>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    {
+      offers.freeAudit && (
+        <div class="card mt-4 p-6 sm:p-7" data-reveal>
+          <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div class="max-w-2xl">
+              <h3 class="font-display text-lg font-bold sm:text-xl">{freeAudit.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{freeAudit.body}</p>
+            </div>
+            <div class="flex flex-col gap-2 sm:flex-row lg:shrink-0">
+              <a href={auditWhatsApp} target="_blank" rel="noopener noreferrer" class="btn btn-primary w-full sm:w-auto">
+                <Icon name="message-circle" size={16} />
+                {freeAudit.ctaWhatsApp}
+              </a>
+              <a href={auditEmail} class="btn btn-ghost w-full sm:w-auto">
+                <Icon name="mail" size={16} />
+                {freeAudit.ctaEmail}
+              </a>
+            </div>
+          </div>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .field label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    color: var(--ink);
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    padding: 0.65rem 0.8rem;
+    font-size: 0.875rem;
+    color: var(--ink);
+    transition:
+      border-color 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: var(--muted);
+    opacity: 0.65;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+
+  .field input[aria-invalid='true'],
+  .field textarea[aria-invalid='true'] {
+    border-color: #f87171;
+  }
+
+  .field-error {
+    margin-top: 0.3rem;
+    font-size: 0.72rem;
+    color: #f87171;
+    min-height: 0;
+  }
+
+  .contact-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 0.85rem;
+    border: 1px solid transparent;
+    padding: 0.4rem;
+    transition:
+      background 0.18s ease,
+      border-color 0.18s ease;
+  }
+
+  .contact-row:hover {
+    border-color: var(--line);
+    background: var(--surface-2);
+  }
+</style>
+
+<script>
+  (() => {
+    const form = document.getElementById('contact-form') as HTMLFormElement | null;
+    if (!form) return;
+
+    const status = document.getElementById('form-status') as HTMLElement | null;
+    const submit = document.getElementById('contact-submit') as HTMLButtonElement | null;
+    const submitLabel = document.getElementById('contact-submit-label');
+    const accessKey = form.dataset.accessKey || '';
+    const defaultSubmitLabel = submitLabel?.textContent || 'Send message';
+
+    type FieldName = 'name' | 'email' | 'message';
+
+    function setError(name: FieldName, message: string) {
+      const input = form!.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
+      const error = form!.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+      if (input) input.setAttribute('aria-invalid', message ? 'true' : 'false');
+      if (error) error.textContent = message;
+    }
+
+    function validateField(name: FieldName, value: string): string {
+      const v = value.trim();
+      if (name === 'name') {
+        if (v.length < 2) return 'Please enter your name.';
+      }
+      if (name === 'email') {
+        if (!v) return 'Please enter your email address.';
+        // Intentionally simple: the server + Web3Forms do the real validation.
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return 'That email address looks incomplete.';
+      }
+      if (name === 'message') {
+        if (v.length < 20) return 'A little more detail helps — at least 20 characters.';
+      }
+      return '';
+    }
+
+    (['name', 'email', 'message'] as FieldName[]).forEach((name) => {
+      const input = form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
+      input?.addEventListener('blur', () => {
+        if (input.value.trim()) setError(name, validateField(name, input.value));
+      });
+      input?.addEventListener('input', () => {
+        if (input.getAttribute('aria-invalid') === 'true') {
+          setError(name, validateField(name, input.value));
+        }
+      });
+    });
+
+    function showStatus(kind: 'success' | 'error' | 'info', message: string) {
+      if (!status) return;
+      status.classList.remove('hidden');
+      status.className = 'mt-4 rounded-xl border p-3.5 text-sm';
+      if (kind === 'success') {
+        status.classList.add('border-emerald-500/40', 'bg-emerald-500/10', 'text-emerald-600', 'dark:text-emerald-400');
+      } else if (kind === 'error') {
+        status.classList.add('border-red-500/40', 'bg-red-500/10', 'text-red-600', 'dark:text-red-400');
+      } else {
+        status.classList.add('border-line', 'bg-surface-2', 'text-muted');
+      }
+      status.textContent = message;
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      // Honeypot — silently succeed so bots do not learn anything.
+      const honeypot = form.elements.namedItem('botcheck') as HTMLInputElement | null;
+      if (honeypot?.value.trim()) {
+        showStatus('success', 'Thanks — your message has been sent.');
+        return;
+      }
+
+      let valid = true;
+      (['name', 'email', 'message'] as FieldName[]).forEach((name) => {
+        const input = form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
+        const message = validateField(name, input?.value || '');
+        setError(name, message);
+        if (message) valid = false;
+      });
+
+      if (!valid) {
+        showStatus('error', 'Please check the highlighted fields and try again.');
+        (form.querySelector('[aria-invalid="true"]') as HTMLElement | null)?.focus();
+        return;
+      }
+
+      if (!accessKey) {
+        showStatus(
+          'info',
+          'The form is not connected yet. Please email djoy982@gmail.com or message me on WhatsApp and I will reply quickly.'
+        );
+        return;
+      }
+
+      if (submit) submit.disabled = true;
+      if (submitLabel) submitLabel.textContent = 'Sending…';
+      showStatus('info', 'Sending your message…');
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(form),
+        });
+        const result = (await response.json()) as { success?: boolean; message?: string };
+
+        if (response.ok && result.success) {
+          form.reset();
+          showStatus(
+            'success',
+            'Thank you — your message is in. I usually reply within an hour during working hours.'
+          );
+        } else {
+          showStatus(
+            'error',
+            result.message || 'Something went wrong. Please email djoy982@gmail.com instead.'
+          );
+        }
+      } catch {
+        showStatus(
+          'error',
+          'Could not reach the form service. Please check your connection or email djoy982@gmail.com.'
+        );
+      } finally {
+        if (submit) submit.disabled = !accessKey;
+        if (submitLabel) submitLabel.textContent = defaultSubmitLabel;
+      }
+    });
+  })();
+</script>

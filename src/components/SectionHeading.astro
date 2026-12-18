@@ -1,0 +1,45 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  /** Optional accent fragment appended to the title, rendered in gradient. */
+  accent?: string;
+  body?: string;
+  align?: 'left' | 'center';
+  id?: string;
+}
+
+const { eyebrow, title, accent, body, align = 'center', id } = Astro.props;
+---
+
+<div
+  class:list={[
+    'flex flex-col gap-4',
+    align === 'center' ? 'items-center text-center' : 'items-start text-left',
+  ]}
+>
+  {
+    eyebrow && (
+      <p class="eyebrow" data-reveal>
+        <span class="marker" aria-hidden="true"></span>
+        {eyebrow}
+      </p>
+    )
+  }
+
+  <h2 id={id} class="display-2 max-w-3xl font-bold" data-reveal style="--reveal-delay:70ms">
+    {title}{accent ? ' ' : ''}{accent && <span class="gradient-text">{accent}</span>}
+  </h2>
+
+  {
+    body && (
+      <p
+        class:list={['lead max-w-2xl', align === 'center' && 'mx-auto']}
+        data-reveal
+        style="--reveal-delay:140ms"
+      >
+        {body}
+      </p>
+    )
+  }
+</div>

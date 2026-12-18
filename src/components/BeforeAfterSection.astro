@@ -1,0 +1,34 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import BeforeAfter from './BeforeAfter.astro';
+import { beforeAfter } from '../data/beforeAfter';
+
+const items = beforeAfter;
+const hasItems = items.length > 0;
+---
+
+{
+  hasItems && (
+    <section id="before-after" class="section scroll-mt-24" aria-labelledby="before-after-heading">
+      <div class="shell">
+        <SectionHeading
+          eyebrow="Before & after"
+          title="Recent"
+          accent="refreshes"
+          align="center"
+          id="before-after-heading"
+          body="Drag the slider to compare the previous site with the refreshed version."
+        />
+
+        <div
+          class:list={[
+            'mt-10 grid gap-6',
+            items.length > 1 ? 'md:grid-cols-2' : 'mx-auto max-w-3xl',
+          ]}
+        >
+          {items.map((item) => <BeforeAfter item={item} />)}
+        </div>
+      </div>
+    </section>
+  )
+}

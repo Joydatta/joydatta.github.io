@@ -1,0 +1,137 @@
+---
+import Icon from './Icon.astro';
+import { withBase, fiverrGigUrl, name } from '../config';
+import { navLinks } from '../data/site';
+
+const logoHref = withBase('/');
+---
+
+<header class="no-print fixed inset-x-0 top-0 z-50">
+  <div class="pointer-events-none absolute inset-x-0 top-0 h-0.5 overflow-hidden" aria-hidden="true">
+    <div
+      id="scroll-progress"
+      class="h-full origin-left bg-gradient-to-r from-accent to-accent-2"
+      style="transform: scaleX(0)"></div>
+  </div>
+
+  <div class="shell pt-3 sm:pt-4">
+    <nav
+      id="site-nav"
+      aria-label="Main navigation"
+      class="flex items-center justify-between gap-3 rounded-2xl border border-line/80 bg-page/70 px-3 py-2.5 shadow-soft backdrop-blur-xl supports-[backdrop-filter]:bg-page/55 sm:px-4"
+    >
+      <!-- Brand -->
+      <a
+        href={logoHref}
+        class="group flex items-center gap-2.5 rounded-xl px-1.5 py-1 text-ink"
+        aria-label={`${name} — home`}
+      >
+        <span
+          class="grid size-9 place-items-center rounded-[0.65rem] bg-gradient-to-br from-accent to-accent-2 text-on-accent shadow-sm transition group-hover:scale-105 motion-reduce:transition-none"
+        >
+          <svg viewBox="0 0 24 24" class="size-5" aria-hidden="true" focusable="false">
+            <path
+              d="M14.5 6.5v7.25a3.75 3.75 0 0 1-7.5 0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+            <circle cx="16.6" cy="17.4" r="1.35" fill="currentColor"></circle>
+          </svg>
+        </span>
+        <span class="flex flex-col leading-none">
+          <span class="font-display text-[0.95rem] font-bold tracking-tight">{name}</span>
+          <span class="mt-1 text-[0.66rem] font-medium uppercase tracking-[0.14em] text-muted">
+            WordPress &amp; SEO
+          </span>
+        </span>
+      </a>
+
+      <!-- Desktop links -->
+      <ul class="hidden items-center gap-1 lg:flex">
+        {
+          navLinks.map((link) => (
+            <li>
+              <a
+                href={withBase(`/${link.href}`)}
+                class="nav-link rounded-full px-3 py-2 text-sm font-medium text-muted transition hover:bg-surface-2 hover:text-ink"
+                data-nav-link
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          id="theme-toggle"
+          class="grid size-10 place-items-center rounded-full border border-line bg-surface/60 text-ink transition hover:border-accent/40 hover:text-accent"
+          aria-label="Switch to light theme"
+          title="Switch theme"
+        >
+          <span class="dark:hidden">
+            <Icon name="moon" size={18} />
+          </span>
+          <span class="hidden dark:block">
+            <Icon name="sun" size={18} />
+          </span>
+        </button>
+
+        <a href={fiverrGigUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hidden sm:inline-flex">
+          Hire me
+          <Icon name="arrow-up-right" size={15} strokeWidth={2.2} />
+        </a>
+
+        <button
+          type="button"
+          id="menu-toggle"
+          class="grid size-10 place-items-center rounded-full border border-line bg-surface/60 text-ink transition hover:border-accent/40 hover:text-accent lg:hidden"
+          aria-controls="mobile-menu"
+          aria-expanded="false"
+          aria-label="Open menu"
+        >
+          <span id="menu-icon-open">
+            <Icon name="menu" size={19} />
+          </span>
+          <span id="menu-icon-close" class="hidden">
+            <Icon name="x" size={19} />
+          </span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile menu -->
+    <div
+      id="mobile-menu"
+      class="mt-2 hidden rounded-2xl border border-line bg-page/95 p-2 shadow-lift backdrop-blur-xl lg:hidden"
+    >
+      <ul class="flex flex-col">
+        {
+          navLinks.map((link) => (
+            <li>
+              <a
+                href={withBase(`/${link.href}`)}
+                class="flex items-center justify-between rounded-xl px-3.5 py-3 text-[0.95rem] font-medium text-muted transition hover:bg-surface-2 hover:text-ink"
+              >
+                {link.label}
+                <Icon name="arrow-up-right" size={15} class="opacity-40" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-1 grid gap-2 border-t border-line p-2 pt-3">
+        <a href={fiverrGigUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary w-full">
+          Hire me on Fiverr
+          <Icon name="arrow-up-right" size={16} strokeWidth={2.2} />
+        </a>
+        <a href={withBase('/#contact')} class="btn btn-ghost w-full">Send a message</a>
+      </div>
+    </div>
+  </div>
+</header>

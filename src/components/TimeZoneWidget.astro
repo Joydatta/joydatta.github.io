@@ -1,0 +1,188 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+import { timezoneCopy } from '../data/timezones';
+import { workingHours } from '../config';
+---
+
+<section
+  id="timezones"
+  class="section scroll-mt-24"
+  aria-labelledby="timezones-heading"
+  data-tz-root
+  data-same={timezoneCopy.sameZone}
+  data-ahead={timezoneCopy.aheadTemplate}
+  data-behind={timezoneCopy.behindTemplate}
+  data-zone-fallback={timezoneCopy.yourZoneFallback}
+>
+  <div class="shell">
+    <SectionHeading
+      eyebrow={timezoneCopy.eyebrow}
+      title={timezoneCopy.title}
+      accent={timezoneCopy.accent}
+      align="left"
+      id="timezones-heading"
+      body={timezoneCopy.body}
+    />
+
+    <div class="mt-10 grid gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]" data-reveal>
+      <div class="card p-6 sm:p-8">
+        <div class="grid gap-6 sm:grid-cols-2">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-muted">{timezoneCopy.yourLabel}</p>
+            <p id="tz-your-time" class="mt-2 font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">
+              —:—
+            </p>
+            <p id="tz-your-zone" class="mt-1 text-xs text-muted">{timezoneCopy.yourZoneFallback}</p>
+          </div>
+          <div class="sm:border-l sm:border-line sm:pl-6">
+            <p class="text-xs font-semibold uppercase tracking-wider text-muted">{timezoneCopy.myLabel}</p>
+            <p id="tz-my-time" class="mt-2 font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">
+              —:—
+            </p>
+            <p class="mt-1 text-xs text-muted">{timezoneCopy.myZoneLabel}</p>
+          </div>
+        </div>
+
+        <p
+          id="tz-diff"
+          class="mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-surface-2/60 px-3.5 py-1.5 text-sm font-medium text-ink"
+          role="status"
+          aria-live="polite"
+        >
+          {timezoneCopy.sameZone}
+        </p>
+
+        {
+          workingHours && (
+            <div class="mt-6" data-tz-bar data-start={workingHours.start} data-end={workingHours.end}>
+              <p class="text-xs font-semibold uppercase tracking-wider text-muted">{timezoneCopy.barTitle}</p>
+              <div class="relative mt-2 h-6 w-full overflow-hidden rounded-full border border-line bg-surface-2">
+                <div
+                  id="tz-bar-window"
+                  class="absolute inset-y-0 rounded-full bg-gradient-to-r from-accent to-accent-2 opacity-80"
+                  style="left:0;width:0"
+                />
+              </div>
+              <div class="mt-1 flex justify-between text-[0.65rem] text-muted">
+                <span>{timezoneCopy.barStart}</span>
+                <span>{timezoneCopy.barMid}</span>
+                <span>{timezoneCopy.barEnd}</span>
+              </div>
+            </div>
+          )
+        }
+      </div>
+
+      <div class="flex flex-col gap-4 sm:gap-5">
+        <p class="card flex items-center gap-3 p-5 text-sm font-semibold text-ink">
+          <span class="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-tint text-accent">
+            <Icon name="clock" size={17} />
+          </span>
+          {timezoneCopy.responsePill}
+        </p>
+        <p class="card flex items-start gap-3 p-5 text-sm leading-relaxed text-muted">
+          <Icon name="globe" size={17} class="mt-0.5 shrink-0 text-accent" />
+          {timezoneCopy.privacyNote}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const root = document.querySelector<HTMLElement>('[data-tz-root]');
+    const yourTime = document.getElementById('tz-your-time');
+    const myTime = document.getElementById('tz-my-time');
+    const yourZone = document.getElementById('tz-your-zone');
+    const diffEl = document.getElementById('tz-diff');
+    if (!root || !yourTime || !myTime || !diffEl) return;
+
+    const DHAKA = 'Asia/Dhaka';
+    const visitorZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+
+    function offsetMinutes(tz: string, date: Date): number {
+      const dtf = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        hourCycle: 'h23',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+      const parts: Record<string, string> = {};
+      for (const part of dtf.formatToParts(date)) {
+        if (part.type !== 'literal') parts[part.type] = part.value;
+      }
+      const asUTC = Date.UTC(
+        Number(parts.year),
+        Number(parts.month) - 1,
+        Number(parts.day),
+        Number(parts.hour),
+        Number(parts.minute),
+        Number(parts.second)
+      );
+      return Math.round((asUTC - date.getTime()) / 60000);
+    }
+
+    function formatHours(hours: number): string {
+      return String(Number(hours.toFixed(1)));
+    }
+
+    const sameText = root.dataset.same || '';
+    const aheadText = root.dataset.ahead || '';
+    const behindText = root.dataset.behind || '';
+    const zoneFallback = root.dataset.zoneFallback || '';
+
+    function update() {
+      const now = new Date();
+      const fmt = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
+      const myFmt = new Intl.DateTimeFormat(undefined, {
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: DHAKA,
+      });
+
+      yourTime!.textContent = fmt.format(now);
+      myTime!.textContent = myFmt.format(now);
+      if (yourZone) yourZone.textContent = visitorZone.replace(/_/g, ' ') || zoneFallback;
+
+      try {
+        const visitorOffset = offsetMinutes(visitorZone, now);
+        const dhakaOffset = offsetMinutes(DHAKA, now);
+        const diffMinutes = dhakaOffset - visitorOffset;
+        if (diffMinutes === 0) {
+          diffEl!.textContent = sameText;
+        } else {
+          const hours = formatHours(Math.abs(diffMinutes) / 60);
+          diffEl!.textContent = (diffMinutes > 0 ? aheadText : behindText).replace('{h}', hours);
+        }
+
+        // Optional 24h bar: only present when workingHours is configured.
+        const bar = root!.querySelector<HTMLElement>('[data-tz-bar]');
+        const win = document.getElementById('tz-bar-window');
+        if (bar && win) {
+          const [sh, sm] = (bar.dataset.start || '0:0').split(':').map(Number);
+          const [eh, em] = (bar.dataset.end || '0:0').split(':').map(Number);
+          const startMin = ((sh % 24) * 60 + (sm || 0)) % 1440;
+          const endMin = ((eh % 24) * 60 + (em || 0)) % 1440;
+          const duration = ((endMin - startMin + 1440) % 1440) || 1440;
+          const shift = visitorOffset - dhakaOffset;
+          const localStart = (startMin + shift + 1440 * 4) % 1440;
+          const leftPct = (localStart / 1440) * 100;
+          const widthPct = Math.min((duration / 1440) * 100, 100 - leftPct);
+          win.style.left = `${leftPct}%`;
+          win.style.width = `${widthPct}%`;
+        }
+      } catch {
+        /* Intl time zone unavailable — static labels stay in place */
+      }
+    }
+
+    update();
+    window.setInterval(update, 60000);
+  })();
+</script>

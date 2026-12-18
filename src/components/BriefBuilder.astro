@@ -1,0 +1,385 @@
+---
+import Icon from './Icon.astro';
+import { briefSteps, briefCopy } from '../data/brief';
+import { whatsappNumber, email } from '../config';
+
+const totalSteps = briefSteps.length;
+---
+
+<div
+  id="brief"
+  class="card scroll-mt-24 p-6 sm:p-8"
+  data-brief
+  data-wa-number={whatsappNumber}
+  data-email={email}
+  hidden
+>
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="eyebrow">
+        <span class="marker" aria-hidden="true" />
+        {briefCopy.eyebrow}
+      </p>
+      <h3 class="mt-3 font-display text-xl font-bold sm:text-2xl">{briefCopy.title}</h3>
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{briefCopy.body}</p>
+    </div>
+    <p class="shrink-0 text-xs font-semibold uppercase tracking-wider text-muted">
+      {briefCopy.stepWord} <span id="brief-step-num">1</span> {briefCopy.ofWord} {totalSteps}
+    </p>
+  </div>
+
+  <div class="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+    <div
+      id="brief-progress"
+      class="h-full rounded-full bg-gradient-to-r from-accent to-accent-2 transition-[width] duration-300 motion-reduce:transition-none"
+      style="width:25%"
+    >
+    </div>
+  </div>
+
+  <p id="brief-announce" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+
+  <form id="brief-form" class="mt-6" novalidate>
+    {
+      briefSteps.map((step, index) => (
+        <fieldset class="brief-step min-w-0 border-0 p-0" data-step={index} hidden={index !== 0}>
+          <legend class="font-display text-lg font-bold text-ink">{step.question}</legend>
+          <div class="mt-4 grid gap-2.5 sm:grid-cols-2">
+            {step.options.map((option) => (
+              <label class="brief-option">
+                <input type="radio" name={step.id} value={option.value} class="sr-only" />
+                <span class="brief-option-dot" aria-hidden="true"></span>
+                <span class="text-sm font-medium text-ink">{option.label}</span>
+              </label>
+            ))}
+          </div>
+          <p class="brief-error mt-3 hidden text-sm text-red-600 dark:text-red-400" role="alert"></p>
+        </fieldset>
+      ))
+    }
+
+    <!-- Summary -->
+    <div class="brief-step" data-step="summary" hidden>
+      <h4
+        id="brief-summary-title"
+        tabindex="-1"
+        class="font-display text-lg font-bold text-ink focus:outline-none"
+      >
+        {briefCopy.summaryTitle}
+      </h4>
+      <dl id="brief-summary" class="mt-4 grid gap-3 rounded-xl border border-line bg-surface-2/50 p-4 sm:grid-cols-2"></dl>
+
+      <fieldset class="mt-6 min-w-0 border-0 p-0">
+        <legend class="text-xs font-semibold uppercase tracking-wider text-muted">
+          {briefCopy.optionalTitle}
+        </legend>
+        <div class="mt-3 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="brief-name" class="mb-1.5 block text-xs font-semibold text-ink">
+              {briefCopy.nameLabel}
+            </label>
+            <input
+              id="brief-name"
+              name="brief-name"
+              type="text"
+              autocomplete="name"
+              placeholder={briefCopy.namePlaceholder}
+              class="w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
+            />
+          </div>
+          <div>
+            <label for="brief-email" class="mb-1.5 block text-xs font-semibold text-ink">
+              {briefCopy.emailLabel}
+            </label>
+            <input
+              id="brief-email"
+              name="brief-email"
+              type="email"
+              autocomplete="email"
+              placeholder={briefCopy.emailPlaceholder}
+              class="w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
+            />
+          </div>
+        </div>
+        <div class="mt-4">
+          <label for="brief-note" class="mb-1.5 block text-xs font-semibold text-ink">
+            {briefCopy.noteLabel}
+          </label>
+          <textarea
+            id="brief-note"
+            name="brief-note"
+            rows="3"
+            placeholder={briefCopy.notePlaceholder}
+            class="w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"></textarea>
+        </div>
+      </fieldset>
+
+      <div class="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <a
+          id="brief-wa"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary w-full sm:w-auto"
+        >
+          <Icon name="message-circle" size={16} />
+          {briefCopy.sendWhatsApp}
+        </a>
+        <a id="brief-mail" href="#" class="btn btn-ghost w-full sm:w-auto">
+          <Icon name="mail" size={16} />
+          {briefCopy.sendEmail}
+        </a>
+        <button type="button" id="brief-copy" class="btn btn-ghost w-full sm:w-auto">
+          <Icon name="copy" size={16} />
+          {briefCopy.copyBrief}
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-6 flex items-center justify-between gap-3 border-t border-line pt-5">
+      <button type="button" id="brief-back" class="btn btn-ghost btn-sm" hidden>
+        {briefCopy.backLabel}
+      </button>
+      <button type="button" id="brief-next" class="btn btn-primary btn-sm ml-auto">
+        {briefCopy.nextLabel}
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+  import { briefSteps, briefCopy } from '../data/brief';
+  import { whatsappNumber, email } from '../config';
+
+  (() => {
+    const root = document.getElementById('brief');
+    const form = document.getElementById('brief-form') as HTMLFormElement | null;
+    if (!root || !form) return;
+    root.removeAttribute('hidden');
+
+    const stepFields = Array.from(form.querySelectorAll<HTMLFieldSetElement>('fieldset.brief-step'));
+    const summaryEl = form.querySelector<HTMLElement>('[data-step="summary"]');
+    const summaryList = document.getElementById('brief-summary');
+    const summaryTitle = document.getElementById('brief-summary-title');
+    const nextBtn = document.getElementById('brief-next') as HTMLButtonElement | null;
+    const backBtn = document.getElementById('brief-back') as HTMLButtonElement | null;
+    const stepNum = document.getElementById('brief-step-num');
+    const progress = document.getElementById('brief-progress');
+    const announceEl = document.getElementById('brief-announce');
+    const nameInput = document.getElementById('brief-name') as HTMLInputElement | null;
+    const emailInput = document.getElementById('brief-email') as HTMLInputElement | null;
+    const noteInput = document.getElementById('brief-note') as HTMLTextAreaElement | null;
+    const waLink = document.getElementById('brief-wa') as HTMLAnchorElement | null;
+    const mailLink = document.getElementById('brief-mail') as HTMLAnchorElement | null;
+    const copyBtn = document.getElementById('brief-copy') as HTMLButtonElement | null;
+
+    const total = briefSteps.length;
+    const waNumber = (root.dataset.waNumber || whatsappNumber).replace(/[^0-9]/g, '');
+    const emailAddress = root.dataset.email || email;
+    let index = 0;
+
+    function announce(message: string) {
+      if (announceEl) announceEl.textContent = message;
+    }
+
+    function selectedValue(stepId: string): string {
+      const checked = form!.querySelector<HTMLInputElement>(`input[name="${stepId}"]:checked`);
+      return checked ? checked.value : '';
+    }
+
+    function labelFor(stepId: string): string {
+      return briefCopy.labels[stepId as keyof typeof briefCopy.labels];
+    }
+
+    function buildBrief(): string {
+      const lines: string[] = [briefCopy.introLine, ''];
+      briefSteps.forEach((step) => {
+        lines.push(`${labelFor(step.id)}: ${selectedValue(step.id) || briefCopy.summaryEmpty}`);
+      });
+      const name = nameInput?.value.trim();
+      const mail = emailInput?.value.trim();
+      const note = noteInput?.value.trim();
+      if (name) lines.push(`${briefCopy.labels.name}: ${name}`);
+      if (mail) lines.push(`${briefCopy.labels.email}: ${mail}`);
+      if (note) lines.push('', `${briefCopy.labels.note}: ${note}`);
+      return lines.join('\n');
+    }
+
+    function updateLinks() {
+      const text = buildBrief();
+      if (waLink) waLink.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
+      if (mailLink) {
+        mailLink.href = `mailto:${emailAddress}?subject=${encodeURIComponent(briefCopy.introLine)}&body=${encodeURIComponent(text)}`;
+      }
+    }
+
+    function renderSummary() {
+      if (!summaryList) return;
+      summaryList.innerHTML = '';
+      briefSteps.forEach((step) => {
+        const row = document.createElement('div');
+        const term = document.createElement('dt');
+        term.className = 'text-xs font-semibold uppercase tracking-wider text-muted';
+        term.textContent = labelFor(step.id);
+        const desc = document.createElement('dd');
+        desc.className = 'mt-0.5 text-sm font-medium text-ink';
+        desc.textContent = selectedValue(step.id) || briefCopy.summaryEmpty;
+        row.append(term, desc);
+        summaryList.append(row);
+      });
+    }
+
+    function show(target: number, moveFocus = true) {
+      index = target;
+      const isSummary = index >= total;
+
+      stepFields.forEach((fieldset, i) => {
+        fieldset.hidden = isSummary || i !== index;
+      });
+      if (summaryEl) summaryEl.hidden = !isSummary;
+
+      if (stepNum) stepNum.textContent = String(Math.min(index + 1, total));
+      if (progress) {
+        progress.style.width = `${isSummary ? 100 : ((index + 1) / total) * 100}%`;
+      }
+      if (backBtn) backBtn.hidden = index === 0;
+      if (nextBtn) {
+        nextBtn.hidden = isSummary;
+        nextBtn.textContent = index === total - 1 ? briefCopy.finishLabel : briefCopy.nextLabel;
+      }
+
+      if (isSummary) {
+        renderSummary();
+        updateLinks();
+        announce(briefCopy.summaryTitle);
+        if (moveFocus) summaryTitle?.focus();
+      } else {
+        const step = briefSteps[index];
+        announce(`${briefCopy.stepWord} ${index + 1} ${briefCopy.ofWord} ${total}: ${step.question}`);
+        if (moveFocus) {
+          stepFields[index]?.querySelector<HTMLInputElement>('input[type="radio"]')?.focus();
+        }
+      }
+    }
+
+    nextBtn?.addEventListener('click', () => {
+      if (index >= total) return;
+      const fieldset = stepFields[index];
+      const checked = fieldset?.querySelector<HTMLInputElement>('input[type="radio"]:checked');
+      const error = fieldset?.querySelector<HTMLElement>('.brief-error');
+      if (!checked) {
+        if (error) {
+          error.textContent = briefCopy.choosePrompt;
+          error.classList.remove('hidden');
+        }
+        announce(briefCopy.choosePrompt);
+        fieldset?.querySelector<HTMLInputElement>('input[type="radio"]')?.focus();
+        return;
+      }
+      if (error) error.classList.add('hidden');
+      show(index + 1);
+    });
+
+    backBtn?.addEventListener('click', () => {
+      if (index > 0) show(index - 1);
+    });
+
+    form.addEventListener('change', (event) => {
+      const input = event.target as HTMLInputElement;
+      if (input && input.type === 'radio') {
+        const error = input.closest('fieldset')?.querySelector<HTMLElement>('.brief-error');
+        if (error) error.classList.add('hidden');
+      }
+    });
+
+    [nameInput, emailInput, noteInput].forEach((el) => {
+      el?.addEventListener('input', updateLinks);
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const text = buildBrief();
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          announce(briefCopy.copiedMessage);
+          return;
+        }
+        throw new Error('clipboard unavailable');
+      } catch {
+        try {
+          const area = document.createElement('textarea');
+          area.value = text;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(area);
+          announce(ok ? briefCopy.copiedMessage : briefCopy.copyFallback);
+        } catch {
+          announce(briefCopy.copyFallback);
+        }
+      }
+    });
+
+    form.addEventListener('submit', (event) => event.preventDefault());
+
+    show(0, false);
+    updateLinks();
+  })();
+</script>
+
+<style>
+  .brief-option {
+    display: flex;
+    min-height: 3.1rem;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 0.9rem;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+    padding: 0.85rem 1rem;
+    transition:
+      border-color 0.16s ease,
+      background 0.16s ease;
+  }
+
+  .brief-option:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+    background: var(--surface);
+  }
+
+  .brief-option:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--tint);
+  }
+
+  .brief-option:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .brief-option-dot {
+    display: grid;
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: none;
+    place-items: center;
+    border-radius: 999px;
+    border: 2px solid var(--line);
+  }
+
+  .brief-option:has(input:checked) .brief-option-dot {
+    border-color: var(--accent);
+  }
+
+  .brief-option:has(input:checked) .brief-option-dot::after {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+</style>

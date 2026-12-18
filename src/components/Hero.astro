@@ -1,0 +1,163 @@
+---
+import Icon from './Icon.astro';
+import { withBase, fiverrGigUrl, fiverrProfileUrl, bookingUrl, whatsappUrl, whatsappNumber, name, title } from '../config';
+import { trustBadges } from '../data/site';
+import { clientCountryList } from '../data/countries';
+---
+
+<section class="relative overflow-hidden pb-16 pt-28 sm:pt-32 md:pb-24 md:pt-36" id="top">
+  <!-- Decorative grid, purely visual -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[38rem] opacity-[0.35] [mask-image:radial-gradient(70%_50%_at_50%_0%,#000_20%,transparent_75%)]"
+    style="background-image:linear-gradient(to right,var(--line) 1px,transparent 1px),linear-gradient(to bottom,var(--line) 1px,transparent 1px);background-size:64px 64px"
+  >
+  </div>
+
+  <!-- Aurora orbs, purely visual -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -right-24 -top-16 -z-10 size-[26rem] rounded-full bg-accent/20 blur-[110px]"
+  >
+  </div>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -left-20 top-40 -z-10 size-[20rem] rounded-full bg-accent-2/15 blur-[100px]"
+  >
+  </div>
+
+  <div class="shell">
+    <div class="grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14">
+      <!-- Copy -->
+      <div>
+        <p class="eyebrow" data-reveal>
+          <span class="relative flex size-2">
+            <span class="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:animate-none"></span>
+            <span class="relative inline-flex size-2 rounded-full bg-accent"></span>
+          </span>
+          Available for new projects
+        </p>
+
+        <h1 class="display-1 mt-5 text-balance font-extrabold" data-reveal style="--reveal-delay:60ms">
+          WordPress developer building{' '}
+          <span class="gradient-text">fast, <span class="whitespace-nowrap">SEO-ready</span> websites</span>{' '}
+          that grow your business.
+        </h1>
+
+        <p class="lead mt-6 max-w-xl" data-reveal style="--reveal-delay:130ms">
+          I&rsquo;m {name} — {title} with 5+ years of experience and 100+ projects
+          delivered worldwide. Elementor Pro design, responsive build, on-page SEO and AI automation
+          for sites that need to work harder.
+        </p>
+
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" data-reveal style="--reveal-delay:190ms">
+          <a href={fiverrGigUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            Hire me on Fiverr
+            <Icon name="arrow-up-right" size={17} strokeWidth={2.2} />
+          </a>
+          <a href={withBase('/#contact')} class="btn btn-ghost">
+            <Icon name="mail" size={17} />
+            Contact me
+          </a>
+        </div>
+
+        <ul class="mt-9 flex flex-wrap gap-x-6 gap-y-3" data-reveal style="--reveal-delay:250ms">
+          {
+            trustBadges.map((badge) => (
+              <li class="flex items-center gap-2 text-sm">
+                <Icon name="badge-check" size={16} class="shrink-0 text-accent" />
+                <span class="font-semibold text-ink">{badge.label}</span>
+                <span class="text-muted">{badge.detail}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- Portrait -->
+      <div class="relative mx-auto w-full max-w-sm lg:mx-0 lg:justify-self-end" data-reveal style="--reveal-delay:170ms">
+        <div
+          class="absolute -inset-6 -z-10 rounded-full bg-gradient-to-br from-accent/30 via-accent-2/15 to-transparent blur-2xl"
+          aria-hidden="true"
+        >
+        </div>
+
+        <!-- Slow-rotating dashed orbit -->
+        <div
+          aria-hidden="true"
+          class="orbit-ring pointer-events-none absolute -inset-5 rounded-full border border-dashed border-accent/35 motion-reduce:animate-none"
+        >
+        </div>
+
+        <div class="relative aspect-square overflow-hidden rounded-full border border-line/80 bg-surface shadow-lift ring-1 ring-inset ring-white/5">
+          <img
+            src={withBase('/images/joy.jpg')}
+            alt={`${name}, WordPress developer and Elementor Pro expert`}
+            width="900"
+            height="900"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            class="size-full object-cover"
+          />
+        </div>
+
+        <!-- Floating rating card -->
+        <div class="absolute -bottom-3 left-1/2 w-[15.5rem] -translate-x-1/2 rounded-2xl border border-line bg-surface/95 p-3.5 shadow-lift backdrop-blur sm:left-auto sm:right-0 sm:translate-x-2">
+          <div class="flex items-center gap-2">
+            <div class="flex text-accent" aria-hidden="true">
+              {
+                [1, 2, 3, 4, 5].map(() => (
+                  <svg viewBox="0 0 24 24" class="size-3.5 fill-current" focusable="false">
+                    <path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.45 6.19 20.5l1.11-6.47-4.7-4.58 6.5-.95z" />
+                  </svg>
+                ))
+              }
+            </div>
+            <span class="text-sm font-bold">5.0</span>
+            <span class="text-xs text-muted">on Fiverr</span>
+          </div>
+          <p class="mt-1.5 text-xs leading-snug text-muted">
+            Level 2 Seller &middot; 90 reviews
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Secondary action row -->
+    <div
+      class="mt-14 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-6 text-sm text-muted"
+      data-reveal
+    >
+      <a
+        href={bookingUrl ? bookingUrl : `https://wa.me/${whatsappNumber.replace('+', '')}?text=Hi%20Joy%2CI%27d%20like%20to%20discuss%20a%20website%20project.`}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 transition hover:text-accent"
+      >
+        <Icon name="calendar" size={16} />
+        Book a call
+      </a>
+      <span class="hidden h-4 w-px bg-line sm:block" aria-hidden="true"></span>
+      <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 transition hover:text-accent">
+        <Icon name="message-circle" size={16} />
+        WhatsApp
+      </a>
+      <span class="hidden h-4 w-px bg-line sm:block" aria-hidden="true"></span>
+      <a href={fiverrProfileUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 transition hover:text-accent">
+        <Icon name="star" size={16} />
+        Fiverr profile
+      </a>
+      <span class="hidden h-4 w-px bg-line sm:block" aria-hidden="true"></span>
+      <a href={withBase('/#health-check')} class="inline-flex items-center gap-2 transition hover:text-accent">
+        <Icon name="gauge" size={16} />
+        Free website health check
+      </a>
+      <span class="hidden h-4 w-px bg-line sm:block" aria-hidden="true"></span>
+      <span class="inline-flex items-center gap-2">
+        <Icon name="globe" size={16} />
+        Working with clients in {clientCountryList}
+      </span>
+    </div>
+  </div>
+</section>

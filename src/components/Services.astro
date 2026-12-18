@@ -1,0 +1,95 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+import AutomationFlow from './AutomationFlow.astro';
+import { services } from '../data/services';
+import { withBase, fiverrGigUrl } from '../config';
+---
+
+<section id="services" class="section scroll-mt-24" aria-labelledby="services-heading">
+  <div class="shell">
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <SectionHeading
+        eyebrow="Services"
+        title="What I build for"
+        accent="clients"
+        align="left"
+        id="services-heading"
+        body="Everything you need between “I need a website” and “it brings in enquiries” — design, build, search visibility and automation."
+      />
+      <a
+        href={fiverrGigUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-ghost btn-sm shrink-0 self-start md:self-auto"
+        data-reveal
+      >
+        See the Fiverr gig
+        <Icon name="arrow-up-right" size={15} />
+      </a>
+    </div>
+
+    <!-- Bento grid: WordPress spans two columns, the rest fill the remaining slots -->
+    <div class="mt-10 grid gap-4 sm:gap-5 lg:grid-cols-3">
+      {
+        services.map((service, i) => (
+          <article
+            class:list={[
+              'card card-hover group flex h-full flex-col p-6',
+              service.id === 'wordpress' && 'bg-gradient-to-br from-surface/90 to-tint/40 lg:col-span-2',
+              service.id === 'ai-automation' && 'border-accent/30 bg-gradient-to-br from-tint/50 to-surface/60',
+            ]}
+            data-reveal
+            style={`--reveal-delay:${i * 60}ms`}
+          >
+            <div class="flex items-start justify-between gap-3">
+              <span class="icon-tile transition group-hover:border-accent/40">
+                <Icon name={service.icon} size={20} />
+              </span>
+              {service.badge && (
+                <span
+                  class:list={[
+                    'chip',
+                    service.badge === 'New'
+                      ? 'border-accent/40 bg-accent/10 text-accent'
+                      : 'border-accent/30 bg-tint text-accent',
+                  ]}
+                >
+                  {service.badge}
+                </span>
+              )}
+            </div>
+
+            <h3 class="mt-5 font-display text-lg font-bold text-ink">{service.title}</h3>
+            <p class="mt-1 text-xs font-semibold uppercase tracking-wider text-accent">{service.tagline}</p>
+            <p class="mt-3 text-sm leading-relaxed text-muted">{service.description}</p>
+
+            <ul
+              class:list={[
+                'mt-5 flex flex-1 flex-col gap-2 border-t border-line pt-4',
+                service.id === 'wordpress' && 'sm:grid sm:grid-cols-2 sm:gap-x-6',
+              ]}
+            >
+              {service.features.map((feature) => (
+                <li class="flex items-start gap-2 text-sm text-muted">
+                  <Icon name="check" size={14} strokeWidth={2.8} class="mt-0.5 shrink-0 text-accent" />
+                  {feature}
+                </li>
+              ))}
+            </ul>
+
+            <a
+              href={withBase('/#contact')}
+              class="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-ink transition group-hover:text-accent"
+            >
+              Discuss a project
+              <Icon name="arrow-right" size={15} class="transition group-hover:translate-x-0.5 motion-reduce:transition-none" />
+            </a>
+          </article>
+        ))
+      }
+    </div>
+
+    <AutomationFlow />
+  </div>
+</section>

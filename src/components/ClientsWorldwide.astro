@@ -1,0 +1,49 @@
+---
+import Icon from './Icon.astro';
+import Flag from './Flag.astro';
+import { clientCountries } from '../data/countries';
+import { reviewStats, fiverrProfileUrl } from '../config';
+
+const countryCount = clientCountries.length;
+---
+
+<section id="clients" class="section scroll-mt-24" aria-labelledby="clients-heading">
+  <div class="shell">
+    <div
+      class="card flex flex-col items-center gap-6 p-6 text-center sm:p-8 lg:flex-row lg:justify-between lg:text-left"
+      data-reveal
+    >
+      <div>
+        <p class="eyebrow mx-auto lg:mx-0">
+          <span class="marker" aria-hidden="true"></span>
+          Clients worldwide
+        </p>
+        <h2 id="clients-heading" class="mt-4 font-display text-2xl font-bold sm:text-3xl">
+          Trusted by clients in{' '}
+          <span class="gradient-text">{countryCount} countries</span>
+        </h2>
+      </div>
+
+      <ul class="flex flex-wrap justify-center gap-2 lg:justify-end">
+        {
+          clientCountries.map((country) => (
+            <li class="chip gap-2 px-3 py-1.5 text-sm text-ink">
+              <Flag code={country.code} class="h-3.5 w-5" />
+              {country.name}
+            </li>
+          ))
+        }
+      </ul>
+
+      <a
+        href={fiverrProfileUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-ghost btn-sm shrink-0"
+      >
+        See all {reviewStats.count} reviews on Fiverr
+        <Icon name="arrow-up-right" size={14} strokeWidth={2.2} />
+      </a>
+    </div>
+  </div>
+</section>
