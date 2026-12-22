@@ -18,6 +18,7 @@ import { clientCountryList } from './countries';
 export const navLinks = [
   { label: 'About', href: '#about' },
   { label: 'Services', href: '#services' },
+  { label: 'Projects', href: '#projects' },
   { label: 'Work', href: '#work' },
   { label: 'Pricing', href: '#pricing' },
   { label: 'Reviews', href: '#reviews' },

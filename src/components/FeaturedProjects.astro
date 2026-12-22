@@ -1,0 +1,512 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+import { featuredProjects } from '../data/featuredProjects';
+import { withBase } from '../config';
+
+const displayUrl = (url: string) => url.replace(/^https?:\/\//, '');
+---
+
+<section id="projects" class="section scroll-mt-24" aria-labelledby="projects-heading">
+  <div class="shell">
+    <SectionHeading
+      eyebrow="Featured projects"
+      title="Featured"
+      accent="Projects"
+      align="left"
+      id="projects-heading"
+      body="Selected software products and digital solutions I've designed and developed."
+    />
+
+    <div class="mt-10 grid gap-5 lg:grid-cols-2">
+      {
+        featuredProjects.map((project, i) => (
+          <article
+            class="card card-hover featured-card group flex flex-col overflow-hidden"
+            data-reveal
+            style={`--reveal-delay:${i * 80}ms;--proj-from:${project.accent.from};--proj-to:${project.accent.to}`}
+            aria-labelledby={`project-${project.slug}-title`}
+          >
+            <button
+              type="button"
+              class="block w-full cursor-pointer overflow-hidden border-b border-line bg-surface-2 text-left"
+              data-featured-open={project.slug}
+              aria-haspopup="dialog"
+              aria-controls={`featured-dialog-${project.slug}`}
+              aria-label={`View ${project.name} project details`}
+            >
+              <span class="flex items-center gap-2 border-b border-line/70 bg-surface/85 px-4 py-2.5">
+                <span class="flex gap-1.5" aria-hidden="true">
+                  <span class="size-2 rounded-full bg-[#ff5f57]" />
+                  <span class="size-2 rounded-full bg-[#febc2e]" />
+                  <span class="size-2 rounded-full bg-[#28c840]" />
+                </span>
+                <span class="ml-1 min-w-0 flex-1 truncate rounded-md border border-line bg-page/70 px-2 py-0.5 text-[0.64rem] font-medium text-muted">
+                  {displayUrl(project.liveUrl)}
+                </span>
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-tint px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider text-accent">
+                  <span class="relative flex size-1.5" aria-hidden="true">
+                    <span class="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:animate-none" />
+                    <span class="relative inline-flex size-1.5 rounded-full bg-accent" />
+                  </span>
+                  Live
+                </span>
+              </span>
+              <span class="relative block aspect-[16/10] overflow-hidden">
+                <img
+                  src={withBase(project.preview.src)}
+                  alt={project.preview.alt}
+                  width={project.preview.width}
+                  height={project.preview.height}
+                  loading="lazy"
+                  decoding="async"
+                  class="size-full object-cover object-top transition duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
+                />
+              </span>
+            </button>
+
+            <div class="flex flex-1 flex-col p-5 sm:p-6">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="project-badge">{project.category}</span>
+                <span class="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted">
+                  {project.type}
+                </span>
+              </div>
+
+              <h3 id={`project-${project.slug}-title`} class="mt-3 font-display text-2xl font-bold tracking-tight">
+                {project.name}
+              </h3>
+              <p class="project-accent-text mt-1 text-sm font-semibold">{project.tagline}</p>
+              <p class="mt-3 text-sm leading-relaxed text-muted">{project.description}</p>
+
+              <div class="mt-4 rounded-xl border border-line bg-surface-2/60 p-3.5">
+                <p class="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted">
+                  Problem it solves
+                </p>
+                <p class="mt-1.5 text-[0.82rem] leading-relaxed text-ink/90">{project.problem}</p>
+              </div>
+
+              <div class="mt-4 flex items-start gap-2.5 text-[0.82rem] leading-relaxed text-muted">
+                <Icon name="users" size={15} class="mt-0.5 shrink-0 text-accent" />
+                <p>
+                  <span class="font-semibold text-ink">Built for:</span> {project.audience}
+                </p>
+              </div>
+
+              <div class="mt-5">
+                <p class="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted">
+                  Key features
+                </p>
+                <ul class="mt-2.5 grid gap-2 sm:grid-cols-2">
+                  {project.features.slice(0, 6).map((feature) => (
+                    <li class="flex items-start gap-2 text-[0.8rem] font-medium leading-snug text-ink/90">
+                      <span class="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-tint text-accent">
+                        <Icon name="check" size={10} strokeWidth={2.6} />
+                      </span>
+                      <span>{feature.title}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="mt-5">
+                <p class="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted">
+                  Technology stack
+                </p>
+                <ul class="mt-2.5 flex flex-wrap gap-1.5">
+                  {project.tech.slice(0, 10).map((tech) => (
+                    <li class="chip px-2 py-0.5 text-[0.68rem]">{tech}</li>
+                  ))}
+                  {project.tech.length > 10 && (
+                    <li class="chip border-dashed px-2 py-0.5 text-[0.68rem]">
+                      +{project.tech.length - 10} more
+                    </li>
+                  )}
+                </ul>
+              </div>
+
+              <div class="mt-5 flex items-start gap-2.5 text-[0.82rem] leading-relaxed text-muted">
+                <Icon name="user-round-check" size={15} class="mt-0.5 shrink-0 text-accent" />
+                <p>
+                  <span class="font-semibold text-ink">My role:</span> {project.role[0]}
+                </p>
+              </div>
+
+              <div class="mt-auto">
+                <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-line pt-5">
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-primary btn-sm"
+                  >
+                    Live demo
+                    <Icon name="arrow-up-right" size={14} strokeWidth={2.2} />
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    data-featured-open={project.slug}
+                    aria-haspopup="dialog"
+                    aria-controls={`featured-dialog-${project.slug}`}
+                  >
+                    View details
+                    <Icon name="arrow-right" size={14} strokeWidth={2.2} />
+                  </button>
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-ghost btn-sm"
+                    aria-label={`${project.name} source code on GitHub`}
+                  >
+                    <Icon name="github" size={14} />
+                    GitHub
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Expanded project details -->
+{
+  featuredProjects.map((project) => (
+    <dialog
+      id={`featured-dialog-${project.slug}`}
+      class="featured-dialog mx-auto w-[min(94vw,58rem)] overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-lift backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+      aria-labelledby={`featured-dialog-title-${project.slug}`}
+      style={`--proj-from:${project.accent.from};--proj-to:${project.accent.to}`}
+    >
+      <div class="flex max-h-[90dvh] flex-col">
+        <div class="flex items-center justify-between gap-3 border-b border-line bg-surface/95 px-5 py-4 sm:px-7">
+          <div class="min-w-0">
+            <p class="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-muted">
+              {project.category}
+            </p>
+            <h3
+              id={`featured-dialog-title-${project.slug}`}
+              class="mt-0.5 truncate font-display text-xl font-bold sm:text-2xl"
+            >
+              {project.name}
+            </h3>
+          </div>
+          <button
+            type="button"
+            class="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-surface-2/70 text-ink transition hover:border-accent/40 hover:text-accent"
+            data-featured-close
+            aria-label={`Close ${project.name} details`}
+          >
+            <Icon name="x" size={17} />
+          </button>
+        </div>
+
+        <div class="featured-dialog-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div class="relative h-48 w-full overflow-hidden border-b border-line bg-surface-2 sm:h-72">
+            <img
+              src={withBase(project.preview.src)}
+              alt={project.preview.alt}
+              width={project.preview.width}
+              height={project.preview.height}
+              loading="lazy"
+              decoding="async"
+              class="size-full object-cover object-top"
+            />
+          </div>
+
+          <div class="p-5 sm:p-7">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="project-badge">{project.category}</span>
+              <span class="chip">{project.type}</span>
+              {project.license && <span class="chip">{project.license} license</span>}
+            </div>
+
+            <p class="project-accent-text mt-3 text-base font-semibold">{project.tagline}</p>
+            <p class="mt-3 text-sm leading-relaxed text-muted sm:text-[0.95rem]">
+              {project.description}
+            </p>
+
+            <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {project.facts.map((fact) => (
+                <div class="rounded-xl border border-line bg-surface-2/60 px-3.5 py-3">
+                  <dt class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted">
+                    {fact.label}
+                  </dt>
+                  <dd class="mt-1 font-display text-[0.9rem] font-bold leading-snug text-ink">
+                    {fact.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            <div class="mt-7 grid gap-4 sm:grid-cols-2">
+              <div class="rounded-xl border border-line bg-surface-2/60 p-4">
+                <h4 class="flex items-center gap-2 font-display text-base font-bold">
+                  <Icon name="target" size={16} class="text-accent" />
+                  The problem
+                </h4>
+                <p class="mt-2 text-sm leading-relaxed text-muted">{project.problem}</p>
+              </div>
+              <div class="rounded-xl border border-line bg-surface-2/60 p-4">
+                <h4 class="flex items-center gap-2 font-display text-base font-bold">
+                  <Icon name="sparkles" size={16} class="text-accent" />
+                  The solution
+                </h4>
+                <p class="mt-2 text-sm leading-relaxed text-muted">{project.solution}</p>
+              </div>
+            </div>
+
+            <div class="mt-7">
+              <h4 class="font-display text-lg font-bold">Detailed feature breakdown</h4>
+              <ul class="mt-3 grid gap-3 sm:grid-cols-2">
+                {project.features.map((feature) => (
+                  <li class="rounded-xl border border-line bg-surface/60 p-3.5">
+                    <p class="text-sm font-semibold text-ink">{feature.title}</p>
+                    <p class="mt-1 text-[0.82rem] leading-relaxed text-muted">{feature.body}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {project.tools && (
+              <div class="mt-7">
+                <h4 class="font-display text-lg font-bold">Inside the platform — five tools</h4>
+                <p class="mt-1 text-sm text-muted">
+                  Each app is self-contained with its own workflow, demo data and accent, and shares
+                  the same design system and AI adapter.
+                </p>
+                <div class="mt-4 grid gap-4">
+                  {project.tools.map((tool) => (
+                    <article
+                      class="overflow-hidden rounded-xl border border-line bg-surface/60"
+                      style={`--tool-accent:${tool.accent}`}
+                    >
+                      <div class="p-4">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span
+                            class="size-2.5 shrink-0 rounded-full"
+                            style={`background:${tool.accent}`}
+                            aria-hidden="true"
+                          />
+                          <h5 class="font-display text-base font-bold">{tool.name}</h5>
+                          <span class="text-xs font-semibold text-muted">{tool.tagline}</span>
+                        </div>
+                        <p class="mt-2 text-sm leading-relaxed text-muted">{tool.description}</p>
+                        <ul class="mt-3 grid gap-1.5 sm:grid-cols-2">
+                          {tool.features.map((feature) => (
+                            <li class="flex items-start gap-2 text-[0.8rem] leading-snug text-ink/85">
+                              <span class="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-tint text-accent">
+                                <Icon name="check" size={10} strokeWidth={2.6} />
+                              </span>
+                              <span>{feature}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div class="border-t border-line bg-surface-2">
+                        <img
+                          src={withBase(tool.image)}
+                          alt={tool.imageAlt}
+                          width="1200"
+                          height="750"
+                          loading="lazy"
+                          decoding="async"
+                          class="aspect-[16/10] w-full object-cover object-top"
+                        />
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div class="mt-7 grid gap-5 sm:grid-cols-2">
+              <div>
+                <h4 class="font-display text-base font-bold">Technology stack</h4>
+                <ul class="mt-2.5 flex flex-wrap gap-1.5">
+                  {project.tech.map((tech) => (
+                    <li class="chip">{tech}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h4 class="font-display text-base font-bold">My role &amp; contribution</h4>
+                <ul class="mt-2.5 space-y-2">
+                  {project.role.map((item) => (
+                    <li class="flex items-start gap-2 text-[0.82rem] leading-relaxed text-muted">
+                      <Icon name="check" size={13} class="mt-1 shrink-0 text-accent" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div class="mt-7">
+              <h4 class="font-display text-base font-bold">Development highlights</h4>
+              <ul class="mt-2.5 grid gap-2 sm:grid-cols-2">
+                {project.highlights.map((highlight) => (
+                  <li class="flex items-start gap-2 rounded-xl border border-line bg-surface-2/40 px-3.5 py-2.5 text-[0.82rem] leading-relaxed text-ink/85">
+                    <Icon name="sparkles" size={14} class="mt-0.5 shrink-0 text-accent" />
+                    <span>{highlight}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {project.previews && (
+              <div class="mt-7">
+                <h4 class="font-display text-base font-bold">Previews from the live app</h4>
+                <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                  {project.previews.map((preview) => (
+                    <figure class="overflow-hidden rounded-xl border border-line bg-surface-2">
+                      <img
+                        src={withBase(preview.src)}
+                        alt={preview.alt}
+                        width="1200"
+                        height="750"
+                        loading="lazy"
+                        decoding="async"
+                        class="aspect-[16/10] w-full object-cover object-top"
+                      />
+                      <figcaption class="border-t border-line px-3 py-2 text-[0.7rem] font-medium text-muted">
+                        {preview.label}
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+                <p class="mt-2 text-[0.68rem] text-muted">
+                  Real screenshots captured from the live application; demo data is seeded by the app.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 border-t border-line bg-surface/95 px-5 py-4 sm:px-7">
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary btn-sm"
+          >
+            Open live app
+            <Icon name="arrow-up-right" size={14} strokeWidth={2.2} />
+          </a>
+          <a
+            href={project.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-ghost btn-sm"
+          >
+            <Icon name="github" size={14} />
+            Source on GitHub
+          </a>
+          <button type="button" class="btn btn-ghost btn-sm ml-auto" data-featured-close>
+            Close
+          </button>
+        </div>
+      </div>
+    </dialog>
+  ))
+}
+
+<style>
+  .featured-card {
+    position: relative;
+  }
+
+  .featured-card::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, var(--proj-from), var(--proj-to));
+    opacity: 0.9;
+    pointer-events: none;
+  }
+
+  .featured-card:hover {
+    border-color: color-mix(in srgb, var(--proj-from) 45%, var(--line));
+  }
+
+  .project-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ffffff;
+    background-image: linear-gradient(120deg, var(--proj-from), var(--proj-to));
+  }
+
+  .project-accent-text {
+    color: color-mix(in srgb, var(--proj-from) 82%, var(--ink));
+  }
+
+  :global(.dark) .project-accent-text {
+    color: color-mix(in srgb, var(--proj-to) 55%, #ffffff);
+  }
+
+  .featured-dialog[open] {
+    animation: featured-dialog-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes featured-dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .featured-dialog[open] {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const featuredDialogs = new Map<string, HTMLDialogElement>();
+
+  document.querySelectorAll<HTMLDialogElement>('.featured-dialog').forEach((dialog) => {
+    const id = dialog.id.replace('featured-dialog-', '');
+    if (id) featuredDialogs.set(id, dialog);
+
+    dialog.addEventListener('close', () => {
+      document.body.style.overflow = '';
+    });
+
+    // Click on the backdrop closes the dialog.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    dialog.querySelectorAll<HTMLElement>('[data-featured-close]').forEach((button) => {
+      button.addEventListener('click', () => dialog.close());
+    });
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-featured-open]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const slug = trigger.dataset.featuredOpen || '';
+      const dialog = featuredDialogs.get(slug);
+      if (!dialog) return;
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+</script>

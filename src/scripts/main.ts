@@ -230,7 +230,7 @@ function setActive(id: string) {
 let ticking = false;
 
 function updateActiveSection() {
-  const activationLine = 140;
+  const activationLine = 200;
   let current = '';
   let deepestTop = -Infinity;
 

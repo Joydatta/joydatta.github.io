@@ -55,7 +55,7 @@ const logoHref = withBase('/');
             <li>
               <a
                 href={withBase(`/${link.href}`)}
-                class="nav-link rounded-full px-3 py-2 text-sm font-medium text-muted transition hover:bg-surface-2 hover:text-ink"
+                class="nav-link rounded-full px-2.5 py-2 text-sm font-medium text-muted transition hover:bg-surface-2 hover:text-ink xl:px-3"
                 data-nav-link
               >
                 {link.label}
@@ -82,7 +82,7 @@ const logoHref = withBase('/');
           </span>
         </button>
 
-        <a href={fiverrGigUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hidden sm:inline-flex">
+        <a href={fiverrGigUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hidden whitespace-nowrap sm:inline-flex">
           Hire me
           <Icon name="arrow-up-right" size={15} strokeWidth={2.2} />
         </a>

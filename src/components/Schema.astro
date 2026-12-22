@@ -17,6 +17,7 @@ import {
 } from '../config';
 import { testimonials } from '../data/testimonials';
 import { clientCountries } from '../data/countries';
+import { featuredProjects } from '../data/featuredProjects';
 
 /**
  * Structured data for rich results.
@@ -95,9 +96,23 @@ const website = {
   publisher: { '@id': `${absoluteUrl('/')}#person` },
 };
 
+const softwareProjects = featuredProjects.map((project) => ({
+  '@type': 'SoftwareApplication',
+  '@id': `${absoluteUrl('/')}#project-${project.slug}`,
+  name: project.name,
+  description: project.description,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Web browser',
+  url: project.liveUrl,
+  sameAs: project.repoUrl,
+  featureList: project.features.map((feature) => feature.title),
+  creator: { '@id': `${absoluteUrl('/')}#person` },
+  isAccessibleForFree: true,
+}));
+
 const graph = {
   '@context': 'https://schema.org',
-  '@graph': [person, service, website],
+  '@graph': [person, service, website, ...softwareProjects],
 };
 ---
 
