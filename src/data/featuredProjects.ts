@@ -1,14 +1,16 @@
 /**
- * Featured Projects — two live software products built and shipped by Joy.
+ * Featured Projects — live software products built and shipped by Joy.
  * ---------------------------------------------------------------------------
  * Every claim below was verified against the live applications and their
  * public source repositories:
  *   - https://joydatta.github.io/quoteping/  (github.com/Joydatta/quoteping)
  *   - https://joydatta.github.io/saas-suite/ (github.com/Joydatta/saas-suite)
+ *   - https://joydatta.github.io/ai-content-image-studio/ (github.com/Joydatta/ai-content-image-studio)
  *
  * Screenshots in /public/projects/ are real captures of the live apps:
  * QuotePing pages were captured from the live GitHub Pages deployment; the
- * SaaS Suite shots come from the live Demo Mode build in its public repo.
+ * SaaS Suite shots come from the live Demo Mode build in its public repo;
+ * the AI Content & Image Studio shot is the live GitHub Pages landing page.
  * ---------------------------------------------------------------------------
  */
 
@@ -353,6 +355,99 @@ export const featuredProjects: FeaturedProject[] = [
       { label: 'Automated tests', value: '195 unit + 13 E2E' },
       { label: 'AI provider', value: 'Mock · OpenAI · Anthropic' },
       { label: 'Deployment', value: 'Static · Demo Mode' },
+    ],
+  },
+  {
+    slug: 'ai-content-image-studio',
+    name: 'AI Content & Image Studio',
+    category: 'AI Content & Image Workspace',
+    type: 'AI Writing & Image Generation Web App',
+    tagline: 'Research-grade drafts and stunning visuals — in minutes, not days.',
+    description:
+      'AI Content & Image Studio is a private, browser-first workspace that turns a short brief into structured long-form articles, complete SEO packages, social posts and on-brand AI images. It pairs a React 19 front end with a secure Cloudflare Worker backend, so provider API keys stay server-side while projects, history and the image gallery live privately in the browser.',
+    problem:
+      'Creators, marketers and small teams juggle separate chat tools, SEO checklists, image generators and editors — and often paste sensitive briefs into services where they cannot control which provider or model handles their content or where their data is stored.',
+    solution:
+      'One secure workspace handles the full content workflow: an AI writer for 18 content types with streaming and Continue Writing, a one-request SEO package writer, an AI image studio with styles and variations, a Markdown editor with AI actions, plus local projects, history and a gallery. A Cloudflare Worker keeps every provider key server-side, enforces rate limits and CORS, and lets admins switch between Gemini, OpenAI, OpenRouter, Groq, DeepSeek, Stability AI or custom endpoints from the dashboard.',
+    audience:
+      'Content creators, SEO specialists, marketers, bloggers and small agencies that want long-form writing and image generation in one controlled workspace — including teams that bring their own AI provider keys.',
+    features: [
+      {
+        title: 'AI Content Writer',
+        body: '18 content types, 50–10,000 word targets, tone/style/audience/language controls, streaming output and Continue Writing until the target length is reached.',
+      },
+      {
+        title: 'SEO Writer',
+        body: 'One request returns SEO title, meta description, URL slug, H1, outline, introduction, full article, FAQs, conclusion, internal-link ideas, image alt texts, a featured-image prompt and a computed on-page checklist.',
+      },
+      {
+        title: 'AI Image Studio',
+        body: '12 visual styles, 5 aspect ratios, standard/high quality, 1–4 variations, lighting/composition/palette controls, prompt enhancement, lightbox preview, PNG/JPG downloads and optional auto-save to the gallery.',
+      },
+      {
+        title: 'Content Editor',
+        body: 'Markdown toolbar, undo/redo, find & replace, live word count and reading time, draft autosave and AI actions (Rewrite, Expand, Shorten, Fix grammar, Change tone, Rewrite block, Custom instruction, Continue Writing) with replace, insert below or append options.',
+      },
+      {
+        title: 'Projects, History & Gallery',
+        body: 'Local project library with search, sort, open, duplicate, export and delete; automatic history of up to 200 articles, SEO packages, images and AI edits; and an image gallery with filters, preview, download and prompt reuse.',
+      },
+      {
+        title: 'Exports & Settings',
+        body: 'Export TXT, Markdown, styled HTML, JSON (content + SEO + metadata), PNG and JPG. Settings connect the Worker, unlock provider management with an admin token, test providers before saving, switch models, toggle themes and manage local storage.',
+      },
+      {
+        title: 'Secure Worker backend',
+        body: 'Cloudflare Worker routes for text, SEO and image generation with server-side keys, masked admin hints, per-IP rate limits, CORS allow-list, input validation and KV-backed provider settings.',
+      },
+      {
+        title: 'Refined UX',
+        body: 'Responsive layout with mobile navigation drawer, dark/light themes, toasts, confirm dialogs, keyboard shortcuts (Ctrl+S, Ctrl+B, Ctrl+I, Ctrl+F, Ctrl+Z, Ctrl+Y) and accessible focus states.',
+      },
+    ],
+    tech: [
+      'React 19',
+      'Vite 8',
+      'TypeScript 5.9',
+      'Tailwind CSS 4',
+      'React Router 7',
+      'lucide-react',
+      'Cloudflare Workers',
+      'Workers KV',
+      'Wrangler 4',
+      'Server-Sent Events',
+      'IndexedDB',
+      'GitHub Actions',
+      'GitHub Pages',
+    ],
+    role: [
+      'Designed and built the full-stack application — product UI, content writer, SEO writer, image studio, Markdown editor, projects, history and gallery.',
+      'Architected the Cloudflare Worker backend with provider adapters for Gemini, OpenAI, OpenRouter, Groq, DeepSeek, Stability AI and custom endpoints, plus KV settings, rate limiting and CORS.',
+      'Implemented the browser-local data layer with IndexedDB storage, draft autosave, JSON backup/restore and multi-format exports.',
+      'Built the security model that keeps provider keys server-side, masks key hints for admins and validates every request, plus automated Worker smoke tests and browser E2E coverage.',
+    ],
+    highlights: [
+      'Browser never talks to AI providers directly and never receives provider API keys.',
+      'Provider settings can live in Cloudflare KV or Worker secrets, switchable from the admin dashboard without exposing keys.',
+      'All projects, history and gallery data stay in the browser via IndexedDB — no account or backend database required.',
+      'Streaming text generation over SSE, one-request SEO packages and multi-variation image generation.',
+      'Deployed to GitHub Pages with a Cloudflare Worker API and CI covering type-checks, 29 backend checks and 14 browser E2E flows.',
+    ],
+    liveUrl: 'https://joydatta.github.io/ai-content-image-studio/',
+    repoUrl: 'https://github.com/Joydatta/ai-content-image-studio',
+    license: 'MIT',
+    preview: {
+      src: '/projects/ai-content-image-studio.webp',
+      alt: 'AI Content & Image Studio landing page with headline, workspace illustration and feature highlights',
+      width: 1200,
+      height: 750,
+    },
+    accent: { from: '#6366f1', to: '#22d3ee' },
+    facts: [
+      { label: 'Content types', value: '18' },
+      { label: 'Image styles', value: '12' },
+      { label: 'AI providers', value: '6 text · 4 image' },
+      { label: 'Data model', value: 'Local-first · Secure worker' },
     ],
   },
 ];
